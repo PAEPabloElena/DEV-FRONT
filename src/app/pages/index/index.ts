@@ -24,6 +24,7 @@ export class Index {
   protected readonly selected = signal<MenuItem | null>(null);
   protected readonly submenu = signal<MenuItem[]>([]);
   protected readonly hasScreen = signal(false);
+  protected readonly sideOpen = signal(true);
   protected readonly submenuLoading = signal(false);
   protected readonly submenuError = signal(false);
   private submenuRequest?: Subscription;

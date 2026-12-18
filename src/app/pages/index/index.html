@@ -23,20 +23,28 @@
     }
   </nav>
 
-  <div class="body" [class.with-side]="selected()">
+  <div class="body" [class.with-side]="selected()" [class.side-collapsed]="selected() && !sideOpen()">
     @if (selected(); as sel) {
-      <nav class="submenu" [attr.aria-label]="'Submenú de ' + sel.label">
-        <h2>{{ sel.label }}</h2>
-        @if (submenuLoading()) {
-          <span class="menu-msg">Cargando…</span>
-        } @else if (submenuError()) {
-          <span class="menu-msg">No se pudo cargar el submenú.</span>
-          <ui-button size="sm" variant="outline" (clicked)="retrySubmenu()">Reintentar</ui-button>
-        } @else {
-          @for (sub of submenu(); track sub.id) {
-            <button type="button" class="submenu-item" [disabled]="!sub.pantalla" (click)="openScreen(sub)">{{ sub.label }}</button>
-          } @empty {
-            <span class="menu-msg">Sin opciones.</span>
+      <nav class="submenu" [class.collapsed]="!sideOpen()" [attr.aria-label]="'Submenú de ' + sel.label">
+        <div class="submenu-head">
+          @if (sideOpen()) { <h2>{{ sel.label }}</h2> }
+          <button type="button" class="side-toggle" [attr.aria-expanded]="sideOpen()" [attr.aria-label]="sideOpen() ? 'Ocultar submenú' : 'Mostrar submenú'"
+            [title]="sideOpen() ? 'Ocultar submenú' : 'Mostrar submenú'" (click)="sideOpen.set(!sideOpen())">
+            <span aria-hidden="true">{{ sideOpen() ? '«' : '»' }}</span>
+          </button>
+        </div>
+        @if (sideOpen()) {
+          @if (submenuLoading()) {
+            <span class="menu-msg">Cargando…</span>
+          } @else if (submenuError()) {
+            <span class="menu-msg">No se pudo cargar el submenú.</span>
+            <ui-button size="sm" variant="outline" (clicked)="retrySubmenu()">Reintentar</ui-button>
+          } @else {
+            @for (sub of submenu(); track sub.id) {
+              <button type="button" class="submenu-item" [disabled]="!sub.pantalla" (click)="openScreen(sub)">{{ sub.label }}</button>
+            } @empty {
+              <span class="menu-msg">Sin opciones.</span>
+            }
           }
         }
       </nav>
@@ -47,10 +55,11 @@
 
       @if (!hasScreen()) {
         <section class="hero">
-          <h1>Bienvenido, {{ auth.user() }}</h1>
-          <p>Has iniciado sesión correctamente.</p>
-          <a routerLink="/index/users">Administrar usuarios →</a><br />
-          <a routerLink="/ui-demo">Ver biblioteca de componentes UI →</a>
+          <div class="hero-head">
+            <span class="eyebrow">Panel de control</span>
+            <h1>Bienvenido, {{ auth.user() }}</h1>
+            <p>Sesión iniciada correctamente. Selecciona una opción del menú para comenzar.</p>
+          </div>
         </section>
       }
     </div>

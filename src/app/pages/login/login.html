@@ -1,11 +1,16 @@
 <main class="page">
   <section class="card" aria-labelledby="login-title">
     <aside class="brand"><div class="logo"><span class="mark" aria-hidden="true">P</span> PABLO ELENA</div>
-      <div class="brand-copy"><p class="eyebrow">TU ESPACIO DE TRABAJO</p><h2>Todo lo que necesitas,<br>en un mismo lugar.</h2><p>Un espacio sencillo para organizar tus proyectos y avanzar con claridad.</p></div>
-      <div class="orb" aria-hidden="true"><div class="orb-card"><i></i><i></i><i></i></div></div><small>● &nbsp;Un espacio creado para ti</small>
+      <div class="brand-copy"><p class="eyebrow">PLATAFORMA DE GESTIÓN</p><h2>Gestiona tu organización con claridad y control.</h2><p>Accede a tus herramientas de administración desde un único entorno seguro.</p></div>
+      <ul class="features">
+        <li><span aria-hidden="true">✓</span> Administración de usuarios y roles</li>
+        <li><span aria-hidden="true">✓</span> Menús y permisos según tu perfil</li>
+        <li><span aria-hidden="true">✓</span> Acceso protegido con autenticación</li>
+      </ul>
+      <small>© 2026 Pablo Elena · Todos los derechos reservados</small>
     </aside>
     <div class="content"><div class="mobile-logo"><span class="mark" aria-hidden="true">P</span> PABLO ELENA</div>
-      <div class="welcome-icon" aria-hidden="true">◉</div><p class="kicker">BIENVENIDO DE NUEVO</p><h1 id="login-title">Inicia sesión</h1><p class="subtitle">Introduce tus datos para acceder a tu espacio.</p>
+      <p class="kicker">ÁREA PRIVADA</p><h1 id="login-title">Inicia sesión</h1><p class="subtitle">Introduce tus credenciales para acceder al panel de control.</p>
       <form [formGroup]="loginForm" (ngSubmit)="submit()" novalidate>
         <ui-input label="Usuario" formControlName="username" autocomplete="username" placeholder="Tu nombre de usuario" [required]="true"
           [errorMessages]="{ required: 'Escribe tu nombre de usuario.' }"><span uiPrefix aria-hidden="true">♙</span></ui-input>

@@ -12,9 +12,9 @@
   &:disabled { opacity: .55; cursor: not-allowed; }
 }
 
-.s-sm { height: 34px; padding: 0 14px; font-size: 13px; }
-.s-md { height: 44px; padding: 0 20px; font-size: 15px; }
-.s-lg { height: 52px; padding: 0 26px; font-size: 16px; }
+.s-sm { height: 28px; padding: 0 11px; font-size: 12px; border-radius: 8px; }
+.s-md { height: 36px; padding: 0 16px; font-size: 14px; }
+.s-lg { height: 42px; padding: 0 20px; font-size: 15px; }
 
 .v-primary { color: #fff; background: var(--ui-primary); &:hover:not(:disabled) { background: #1f4a42; } }
 .v-secondary { color: var(--ui-primary); background: #e8f0ee; &:hover:not(:disabled) { background: #d8e6e2; } }
