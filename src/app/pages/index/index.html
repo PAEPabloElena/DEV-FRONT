@@ -28,10 +28,9 @@
       <nav class="submenu" [class.collapsed]="!sideOpen()" [attr.aria-label]="'Submenú de ' + sel.label">
         <div class="submenu-head">
           @if (sideOpen()) { <h2>{{ sel.label }}</h2> }
-          <button type="button" class="side-toggle" [attr.aria-expanded]="sideOpen()" [attr.aria-label]="sideOpen() ? 'Ocultar submenú' : 'Mostrar submenú'"
-            [title]="sideOpen() ? 'Ocultar submenú' : 'Mostrar submenú'" (click)="sideOpen.set(!sideOpen())">
-            <span aria-hidden="true">{{ sideOpen() ? '«' : '»' }}</span>
-          </button>
+          <button type="button" class="side-toggle" (click)="sideOpen.set(!sideOpen())"
+            [attr.aria-label]="sideOpen() ? 'Ocultar menú lateral' : 'Mostrar menú lateral'"
+            [attr.aria-expanded]="sideOpen()">{{ sideOpen() ? '‹' : '›' }}</button>
         </div>
         @if (sideOpen()) {
           @if (submenuLoading()) {
@@ -58,8 +57,9 @@
           <div class="hero-head">
             <span class="eyebrow">Panel de control</span>
             <h1>Bienvenido, {{ auth.user() }}</h1>
-            <p>Sesión iniciada correctamente. Selecciona una opción del menú para comenzar.</p>
+            <p>Sesión iniciada correctamente. Selecciona una opción del menú o accede directamente a una de las herramientas.</p>
           </div>
+         
         </section>
       }
     </div>
