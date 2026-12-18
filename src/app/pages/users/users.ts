@@ -2,6 +2,7 @@ import { Component, afterNextRender, computed, inject, signal } from '@angular/c
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
+import { Role, RolesService } from '../../services/roles.service';
 import { User, UsuariosService } from '../../services/usuarios.service';
 import { UiButton, UiInput, UiModal, UiSelect, UiSelectOption, UiTable, UiTableAction, UiTableActionEvent, UiTableColumn, UiToastService } from '../../shared/components';
 
@@ -14,15 +15,16 @@ import { UiButton, UiInput, UiModal, UiSelect, UiSelectOption, UiTable, UiTableA
 export class Users {
   private readonly fb = inject(FormBuilder);
   private readonly usuariosService = inject(UsuariosService);
+  private readonly rolesService = inject(RolesService);
   protected readonly auth = inject(AuthService);
   protected readonly toast = inject(UiToastService);
 
   protected readonly users = signal<User[]>([]);
   protected readonly loading = signal(true);
 
-  // Roles y estados base más los que vengan de la API, para que el select siempre pueda mostrar el valor actual.
-  protected readonly roleOptions = computed<UiSelectOption[]>(() =>
-    toOptions(['Administrador', 'Editor', 'Lector', ...this.users().flatMap((u) => u.roles)]),
+  protected readonly roles = signal<Role[]>([]);
+  protected readonly roleOptions = computed<UiSelectOption<number | string>[]>(() =>
+    this.roles().map((role) => ({ value: role.id ?? role.nombre, label: role.nombre })),
   );
   protected readonly estadoOptions = computed<UiSelectOption[]>(() =>
     toOptions(['Activo', 'Inactivo', ...this.users().map((u) => u.estado)]),
@@ -34,6 +36,13 @@ export class Users {
 
   protected load(): void {
     this.loading.set(true);
+    this.rolesService.getRoles().subscribe({
+      next: (roles) => {
+        this.roles.set(roles);
+        this.syncEditingRole();
+      },
+      error: () => this.toast.error('No se pudieron cargar los roles.'),
+    });
     this.usuariosService.getUsuarios().subscribe({
       next: (list) => { this.users.set(list); this.loading.set(false); },
       error: () => {
@@ -71,7 +80,7 @@ export class Users {
   protected readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(3)]],
     email: ['', [Validators.required, Validators.email]],
-    role: this.fb.control<string | null>(null, Validators.required),
+    role: this.fb.control<number | string | null>(null, Validators.required),
     estado: this.fb.control<string | null>(null, Validators.required),
   });
 
@@ -87,7 +96,14 @@ export class Users {
       this.editing.set(row);
       // El email identifica al usuario en la API (PUT /api/Usuarios/{email}), por eso no se edita.
       this.form.controls.email.disable();
-      this.form.reset({ name: row.name, email: row.email, role: row.roles[0] ?? null, estado: row.estado });
+      const selectedRole = this.findRole(row.roles[0]);
+      this.form.reset({
+        name: row.name,
+        email: row.email,
+        role: selectedRole ? roleValue(selectedRole) : null,
+        estado: row.estado,
+      });
+      this.syncEditingRole();
       this.formOpen.set(true);
     } else {
       this.deleting.set(row);
@@ -104,7 +120,12 @@ export class Users {
     const value = this.form.getRawValue();
     const current = this.editing();
     // Si no se cambia el rol seleccionado se conservan todos los roles del usuario.
-    const roles = current && current.roles[0] === value.role ? current.roles : [value.role as string];
+    const selectedRole = this.roles().find((role) => String(roleValue(role)) === String(value.role));
+    if (!selectedRole) {
+      this.toast.error('Selecciona un rol válido.');
+      return;
+    }
+    const roles = current && current.roles[0] === selectedRole.nombre ? current.roles : [selectedRole.nombre];
     const data: User = { name: value.name, email: value.email, roles, estado: value.estado as string };
 
     this.saving.set(true);
@@ -147,8 +168,32 @@ export class Users {
     if (err.status === 409) return 'Ya existe un usuario con ese correo.';
     return fallback;
   }
+
+  private syncEditingRole(): void {
+    const current = this.editing();
+    if (!current || this.form.controls.role.value !== null) return;
+
+    const selectedRole = this.findRole(current.roles[0]);
+    if (selectedRole) this.form.controls.role.setValue(roleValue(selectedRole));
+  }
+
+  private findRole(userRole: string | undefined): Role | undefined {
+    if (userRole === undefined || userRole === null) return undefined;
+    const normalized = normalizeRoleName(userRole);
+    return this.roles().find((role) =>
+      normalizeRoleName(role.nombre) === normalized || String(role.id) === userRole.trim(),
+    );
+  }
 }
 
 function toOptions(values: string[]): UiSelectOption[] {
   return [...new Set(values.filter(Boolean))].map((v) => ({ value: v, label: v }));
+}
+
+function normalizeRoleName(name: string | undefined): string {
+  return (name ?? '').trim().toLocaleLowerCase();
+}
+
+function roleValue(role: Role): number | string {
+  return role.id ?? role.nombre;
 }
