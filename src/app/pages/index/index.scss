@@ -1,6 +1,6 @@
 :host { display: block; min-height: 100vh; color: #202b3c; background: #f3f5f7; }
 
-.home { max-width: 1000px; margin: 0 auto; padding: 24px 20px; }
+.home { width: 100%; max-width: 1600px; margin: 0 auto; padding: 28px clamp(20px, 3vw, 48px); }
 
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; background: #fff; border: 1px solid #e8ecea; border-radius: 14px; }
 .logo { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 800; letter-spacing: .16em; color: #20524c; }
