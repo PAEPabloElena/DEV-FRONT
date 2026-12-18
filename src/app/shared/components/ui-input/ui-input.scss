@@ -1,0 +1,84 @@
+:host {
+  display: block;
+  --ui-primary: #285d53;
+  --ui-primary-ring: #285d5333;
+  --ui-text: #202b3c;
+  --ui-muted: #6b7686;
+  --ui-border: #d5dce3;
+  --ui-error: #c0392b;
+  --ui-bg: #fff;
+  --ui-radius: 10px;
+}
+
+.ui-field { display: flex; flex-direction: column; gap: 6px; color: var(--ui-text); }
+
+.ui-label { font-size: 13px; font-weight: 600; }
+.ui-required { margin-left: 2px; color: var(--ui-error); }
+
+.ui-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  background: var(--ui-bg);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  transition: border-color .15s, box-shadow .15s;
+
+  &:hover { border-color: #b3bec9; }
+  &:focus-within { border-color: var(--ui-primary); box-shadow: 0 0 0 3px var(--ui-primary-ring); }
+}
+
+.ui-native {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  font-size: 15px;
+
+  &::placeholder { color: #9aa5b1; }
+  &:read-only { cursor: default; }
+}
+
+[data-size='sm'] .ui-native { height: 36px; font-size: 14px; }
+[data-size='lg'] .ui-native { height: 52px; font-size: 16px; }
+
+.ui-affix { display: inline-flex; align-items: center; color: var(--ui-muted); &:empty { display: none; } }
+
+.ui-action {
+  padding: 4px 6px;
+  color: var(--ui-muted);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover { color: var(--ui-primary); }
+  &:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 1px; }
+}
+
+.ui-message { margin: 0; font-size: 12.5px; line-height: 1.4; }
+.ui-hint { color: var(--ui-muted); }
+.ui-error { color: var(--ui-error); }
+
+.has-error .ui-control { border-color: var(--ui-error); &:focus-within { box-shadow: 0 0 0 3px #c0392b26; } }
+
+.is-disabled {
+  opacity: .6;
+  .ui-control { background: #f0f3f5; cursor: not-allowed; }
+  .ui-native { cursor: not-allowed; }
+}
+
+@media (max-width: 480px) {
+  .ui-native { font-size: 16px; } /* evita zoom en iOS */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-control { transition: none; }
+}

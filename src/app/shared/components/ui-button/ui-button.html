@@ -1,0 +1,12 @@
+<button
+  class="ui-btn"
+  [class]="'ui-btn v-' + variant() + ' s-' + size()"
+  [type]="type()"
+  [disabled]="inactive()"
+  [attr.aria-label]="ariaLabel()"
+  [attr.aria-busy]="loading() ? 'true' : null"
+  (click)="onClick($event)"
+>
+  @if (loading()) { <span class="ui-spinner" aria-hidden="true"></span> }
+  <span class="ui-content"><ng-content /></span>
+</button>

@@ -1,0 +1,58 @@
+<main class="home">
+  <header class="bar">
+    <div class="logo"><span class="mark" aria-hidden="true">P</span> PABLO ELENA</div>
+    <div class="user">
+      <span>Hola, <strong>{{ auth.user() }}</strong></span>
+      <ui-button size="sm" variant="outline" (clicked)="logout()">Cerrar sesión</ui-button>
+    </div>
+  </header>
+
+  <nav class="menu" aria-label="Menú principal">
+    @if (menuLoading()) {
+      <span class="menu-msg">Cargando menú…</span>
+    } @else if (menuError()) {
+      <span class="menu-msg">No se pudo cargar el menú.</span>
+      <ui-button size="sm" variant="outline" (clicked)="loadMenu()">Reintentar</ui-button>
+    } @else {
+      @for (item of menu(); track item.id) {
+        <button type="button" class="menu-item" [class.active]="selected()?.id === item.id"
+          [attr.aria-expanded]="selected()?.id === item.id" (click)="select(item)">{{ item.label }}</button>
+      } @empty {
+        <span class="menu-msg">Sin opciones de menú.</span>
+      }
+    }
+  </nav>
+
+  <div class="body" [class.with-side]="selected()">
+    @if (selected(); as sel) {
+      <nav class="submenu" [attr.aria-label]="'Submenú de ' + sel.label">
+        <h2>{{ sel.label }}</h2>
+        @if (submenuLoading()) {
+          <span class="menu-msg">Cargando…</span>
+        } @else if (submenuError()) {
+          <span class="menu-msg">No se pudo cargar el submenú.</span>
+          <ui-button size="sm" variant="outline" (clicked)="retrySubmenu()">Reintentar</ui-button>
+        } @else {
+          @for (sub of submenu(); track sub.id) {
+            <button type="button" class="submenu-item" [disabled]="!sub.pantalla" (click)="openScreen(sub)">{{ sub.label }}</button>
+          } @empty {
+            <span class="menu-msg">Sin opciones.</span>
+          }
+        }
+      </nav>
+    }
+
+    <div class="content">
+      <router-outlet (activate)="hasScreen.set(true)" (deactivate)="hasScreen.set(false)" />
+
+      @if (!hasScreen()) {
+        <section class="hero">
+          <h1>Bienvenido, {{ auth.user() }}</h1>
+          <p>Has iniciado sesión correctamente.</p>
+          <a routerLink="/index/users">Administrar usuarios →</a><br />
+          <a routerLink="/ui-demo">Ver biblioteca de componentes UI →</a>
+        </section>
+      }
+    </div>
+  </div>
+</main>

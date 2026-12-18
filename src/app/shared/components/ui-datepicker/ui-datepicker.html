@@ -1,0 +1,97 @@
+<div class="ui-field" [class.has-error]="showError" [class.is-disabled]="disabledState()" [attr.data-size]="size()">
+  @if (label()) {
+    <label class="ui-label" [for]="inputId()">
+      {{ label() }}
+      @if (required()) { <span class="ui-required" aria-hidden="true">*</span> }
+    </label>
+  }
+
+  <div class="ui-control">
+    <input
+      class="ui-native"
+      type="text"
+      inputmode="numeric"
+      autocomplete="off"
+      [id]="inputId()"
+      [value]="text()"
+      [placeholder]="placeholderText"
+      [disabled]="disabledState()"
+      [readOnly]="readonly()"
+      [required]="required()"
+      [attr.aria-invalid]="showError"
+      [attr.aria-describedby]="describedBy"
+      [attr.aria-haspopup]="'dialog'"
+      [attr.aria-expanded]="isOpen()"
+      [attr.aria-controls]="isOpen() ? popupId : null"
+      (input)="onInput($event)"
+      (blur)="onInputBlur()"
+      (keydown)="onInputKeydown($event)"
+    />
+    <button
+      type="button"
+      class="ui-toggle"
+      [disabled]="disabledState() || readonly()"
+      [attr.aria-label]="isOpen() ? 'Cerrar calendario' : 'Abrir calendario'"
+      (click)="toggle()"
+    >
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <rect x="3.5" y="5" width="17" height="15" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" stroke-linecap="round" />
+      </svg>
+    </button>
+  </div>
+
+  @if (isOpen()) {
+    <div class="ui-popup" role="dialog" aria-label="Calendario" [id]="popupId" (keydown)="onPopupKeydown($event)">
+      <div class="ui-nav">
+        <button type="button" class="ui-nav-btn" aria-label="Año anterior" (click)="shiftMonth(-12)">«</button>
+        <button type="button" class="ui-nav-btn" aria-label="Mes anterior" (click)="shiftMonth(-1)">‹</button>
+        <div class="ui-title" aria-live="polite">{{ monthTitle() }}</div>
+        <button type="button" class="ui-nav-btn" aria-label="Mes siguiente" (click)="shiftMonth(1)">›</button>
+        <button type="button" class="ui-nav-btn" aria-label="Año siguiente" (click)="shiftMonth(12)">»</button>
+      </div>
+
+      <table class="ui-grid" role="grid" [attr.aria-label]="monthTitle()" (keydown)="onGridKeydown($event)">
+        <thead>
+          <tr>
+            @for (w of weekdays(); track $index) {
+              <th scope="col" [attr.abbr]="w.long">{{ w.short }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (week of weeks(); track $index) {
+            <tr>
+              @for (day of week; track day.date.getTime()) {
+                <td role="gridcell" [attr.aria-selected]="isSelected(day.date)">
+                  <button
+                    type="button"
+                    class="ui-day"
+                    [class.outside]="!day.inMonth"
+                    [class.today]="day.date.getTime() === today.getTime()"
+                    [class.selected]="isSelected(day.date)"
+                    [attr.tabindex]="day.date.getTime() === focusedDate().getTime() ? 0 : -1"
+                    [attr.aria-label]="ariaLabelFor(day.date)"
+                    [attr.aria-disabled]="isDisabledDate(day.date)"
+                    [attr.aria-current]="day.date.getTime() === today.getTime() ? 'date' : null"
+                    (click)="select(day.date)"
+                  >{{ day.label }}</button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <div class="ui-popup-footer">
+        <button type="button" class="ui-link" (click)="selectToday()">Hoy</button>
+        <button type="button" class="ui-link" (click)="clear()">Borrar</button>
+      </div>
+    </div>
+  }
+
+  @if (showError) {
+    <p class="ui-message ui-error" [id]="messageId" role="alert">{{ errorText }}</p>
+  } @else if (hint()) {
+    <p class="ui-message ui-hint" [id]="messageId">{{ hint() }}</p>
+  }
+</div>

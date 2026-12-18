@@ -1,0 +1,159 @@
+<section class="ui-table-wrap" [attr.aria-busy]="loading()">
+  @if (searchable() || selected().length) {
+    <div class="ui-toolbar">
+      @if (searchable()) {
+        <div class="ui-search">
+          <ui-input [placeholder]="searchPlaceholder()" type="search" [clearable]="true" size="sm" [inputId]="id + '-search'"
+            (valueChange)="setSearch($event)" />
+        </div>
+      }
+      <ng-content select="[uiTableToolbar]" />
+      @if (selectable() && selected().length) {
+        <p class="ui-selection-info" role="status">
+          {{ selected().length }} {{ selected().length === 1 ? 'seleccionada' : 'seleccionadas' }}
+          <button type="button" class="ui-link" (click)="clearSelection()">Deseleccionar</button>
+        </p>
+      }
+    </div>
+  }
+
+  <div class="ui-scroll">
+    <table class="ui-table">
+      <caption class="ui-sr-only">{{ caption() }}</caption>
+      <thead>
+        <tr>
+          @if (selectable()) {
+            <th scope="col" class="ui-check-col">
+              <input
+                type="checkbox"
+                aria-label="Seleccionar todas las filas de esta página"
+                [checked]="allPageSelected()"
+                [indeterminate]="somePageSelected()"
+                [disabled]="!pageRows().length || loading()"
+                (change)="toggleAllPage()"
+              />
+            </th>
+          }
+          @for (col of visibleColumns(); track col.key) {
+            <th scope="col" [attr.aria-sort]="ariaSort(col)" [style.width]="col.width" [attr.data-align]="col.align ?? 'left'">
+              @if (col.sortable) {
+                <button type="button" class="ui-sort" (click)="toggleSort(col)">
+                  {{ col.header }}<span class="ui-sort-icon" aria-hidden="true">{{ sortIcon(col) }}</span>
+                </button>
+              } @else {
+                {{ col.header }}
+              }
+            </th>
+          }
+          @if (actions().length) { <th scope="col" class="ui-actions-col">Acciones</th> }
+        </tr>
+        @if (hasColumnFilters()) {
+          <tr class="ui-filter-row">
+            @if (selectable()) { <td></td> }
+            @for (col of visibleColumns(); track col.key) {
+              <td>
+                @if (col.filterable && col.filterType === 'select') {
+                  <select
+                    class="ui-filter"
+                    [attr.aria-label]="'Filtrar por ' + col.header"
+                    (change)="setColumnFilter(col.key, $any($event.target).value)"
+                  >
+                    <option value="" [selected]="!columnFilters()[col.key]">Todos</option>
+                    @for (opt of selectOptions()[col.key]; track opt) {
+                      <option [value]="opt" [selected]="columnFilters()[col.key] === opt">{{ opt }}</option>
+                    }
+                  </select>
+                } @else if (col.filterable) {
+                  <input
+                    class="ui-filter"
+                    type="search"
+                    [attr.aria-label]="'Filtrar por ' + col.header"
+                    placeholder="Filtrar…"
+                    [value]="columnFilters()[col.key] ?? ''"
+                    (input)="setColumnFilter(col.key, $any($event.target).value)"
+                  />
+                }
+              </td>
+            }
+            @if (actions().length) { <td></td> }
+          </tr>
+        }
+      </thead>
+
+      <tbody>
+        @if (loading()) {
+          @for (_ of skeletonRows(); track $index) {
+            <tr class="ui-skeleton-row" aria-hidden="true">
+              <td [attr.colspan]="colspan()"><span class="ui-skeleton"></span></td>
+            </tr>
+          }
+          <tr class="ui-sr-only"><td [attr.colspan]="colspan()" role="status">Cargando datos…</td></tr>
+        } @else if (!pageRows().length) {
+          <tr>
+            <td class="ui-empty" [attr.colspan]="colspan()">
+              @if (filtersActive()) {
+                <p>{{ noResultsMessage() }}</p>
+                <button type="button" class="ui-link" (click)="clearFilters()">Limpiar filtros</button>
+              } @else {
+                <p>{{ emptyMessage() }}</p>
+                <ng-content select="[uiTableEmpty]" />
+              }
+            </td>
+          </tr>
+        } @else {
+          @for (row of pageRows(); track rowKey()(row)) {
+            <tr [class.selected]="isSelected(row)" [class.clickable]="rowClickable()" (click)="onRowClick($event, row)">
+              @if (selectable()) {
+                <td class="ui-check-col">
+                  <input type="checkbox" aria-label="Seleccionar fila" [checked]="isSelected(row)" (change)="toggleRow(row)" />
+                </td>
+              }
+              @for (col of visibleColumns(); track col.key) {
+                <td [attr.data-align]="col.align ?? 'left'">
+                  @if (col.values) {
+                    <span class="ui-chips">
+                      @for (v of cellValues(row, col); track v) { <span class="ui-chip">{{ v }}</span> }
+                    </span>
+                  } @else {
+                    {{ text(row, col) }}
+                  }
+                </td>
+              }
+              @if (actions().length) {
+                <td class="ui-actions-col">
+                  <div class="ui-actions">
+                    @for (action of visibleActions(row); track action.id) {
+                      <button type="button" class="ui-action" [class.danger]="action.variant === 'danger'"
+                        [disabled]="action.disabled?.(row)" (click)="onAction(action, row)">{{ action.label }}</button>
+                    }
+                  </div>
+                </td>
+              }
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <footer class="ui-footer">
+    <p class="ui-range" aria-live="polite">{{ rangeStart() }}–{{ rangeEnd() }} de {{ total() }}</p>
+
+    <label class="ui-page-size">
+      Filas
+      <select [value]="pageSize()" (change)="setPageSize($event)">
+        @for (opt of pageSizeOptions(); track opt) {
+          <option [value]="opt" [selected]="opt === pageSize()">{{ opt }}</option>
+        }
+      </select>
+    </label>
+
+    <nav class="ui-pager" aria-label="Paginación">
+      <button type="button" aria-label="Primera página" [disabled]="currentPage() === 1" (click)="goTo(1)">«</button>
+      <button type="button" aria-label="Página anterior" [disabled]="currentPage() === 1" (click)="goTo(currentPage() - 1)">‹</button>
+      <span class="ui-page-label">Página {{ currentPage() }} de {{ pageCount() }}</span>
+      <button type="button" aria-label="Página siguiente" [disabled]="currentPage() === pageCount()" (click)="goTo(currentPage() + 1)">›</button>
+      <button type="button" aria-label="Última página" [disabled]="currentPage() === pageCount()" (click)="goTo(pageCount())">»</button>
+    </nav>
+  </footer>
+</section>

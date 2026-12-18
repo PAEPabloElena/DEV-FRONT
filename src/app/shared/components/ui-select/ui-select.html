@@ -1,0 +1,35 @@
+<div class="ui-field" [class.has-error]="showError" [class.is-disabled]="disabledState()" [attr.data-size]="size()">
+  @if (label()) {
+    <label class="ui-label" [for]="inputId()">
+      {{ label() }}
+      @if (required()) { <span class="ui-required" aria-hidden="true">*</span> }
+    </label>
+  }
+
+  <div class="ui-control">
+    <select
+      class="ui-native"
+      [id]="inputId()"
+      [disabled]="disabledState()"
+      [required]="required()"
+      [attr.aria-invalid]="showError"
+      [attr.aria-required]="required() ? 'true' : null"
+      [attr.aria-describedby]="showError || hint() ? messageId : null"
+      (change)="onSelect($event)"
+      (focus)="focused.emit()"
+      (blur)="onBlur()"
+    >
+      <option value="-1" [selected]="currentIndex === -1">{{ placeholder() }}</option>
+      @for (opt of options(); track $index) {
+        <option [value]="$index" [disabled]="opt.disabled" [selected]="currentIndex === $index">{{ opt.label }}</option>
+      }
+    </select>
+    <span class="ui-chevron" aria-hidden="true"></span>
+  </div>
+
+  @if (showError) {
+    <p class="ui-message ui-error" [id]="messageId" role="alert">{{ errorText }}</p>
+  } @else if (hint()) {
+    <p class="ui-message ui-hint" [id]="messageId">{{ hint() }}</p>
+  }
+</div>

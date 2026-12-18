@@ -1,0 +1,33 @@
+<main class="users">
+  <section class="panel" aria-labelledby="users-title">
+    <div class="head">
+      <h1 id="users-title">Administración de usuarios</h1>
+      @if (auth.isAdmin()) {
+        <ui-button (clicked)="openCreate()">Nuevo usuario</ui-button>
+      }
+    </div>
+    <ui-table caption="Listado de usuarios" [columns]="columns" [data]="users()" [actions]="actions()" [rowKey]="userKey" [loading]="loading()"
+      [pageSize]="10" (actionClick)="onAction($event)" />
+  </section>
+
+  <ui-modal [(open)]="formOpen" [title]="editing() ? 'Editar usuario' : 'Nuevo usuario'" size="sm">
+    <form id="user-form" class="form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <ui-input label="Nombre" formControlName="name" [required]="true" hint="Mínimo 3 caracteres." />
+      <ui-input label="Correo electrónico" type="email" formControlName="email" autocomplete="off" [required]="true" />
+      <ui-select label="Rol" formControlName="role" [options]="roleOptions()" [required]="true" />
+      <ui-select label="Estado" formControlName="estado" [options]="estadoOptions()" [required]="true" />
+    </form>
+    <ng-container uiModalFooter>
+      <ui-button variant="outline" (clicked)="formOpen.set(false)">Cancelar</ui-button>
+      <ui-button [loading]="saving()" (clicked)="save()">Guardar</ui-button>
+    </ng-container>
+  </ui-modal>
+
+  <ui-modal [(open)]="deleteOpen" title="Eliminar usuario" size="sm">
+    <p>¿Seguro que quieres eliminar a <strong>{{ deleting()?.name }}</strong>? Esta acción no se puede deshacer.</p>
+    <ng-container uiModalFooter>
+      <ui-button variant="outline" (clicked)="deleteOpen.set(false)">Cancelar</ui-button>
+      <ui-button variant="danger" [loading]="deleteBusy()" (clicked)="confirmDelete()">Eliminar</ui-button>
+    </ng-container>
+  </ui-modal>
+</main>

@@ -1,0 +1,12 @@
+<div class="ui-toasts" [attr.data-position]="position()">
+  @for (toast of service.toasts(); track toast.id) {
+    <div class="ui-toast" [attr.data-type]="toast.type" [attr.role]="role(toast.type)">
+      <span class="ui-icon" aria-hidden="true">{{ icons[toast.type] }}</span>
+      <div class="ui-text">
+        @if (toast.title) { <strong>{{ toast.title }}</strong> }
+        <span>{{ toast.message }}</span>
+      </div>
+      <button type="button" class="ui-dismiss" aria-label="Cerrar notificación" (click)="service.dismiss(toast.id)">✕</button>
+    </div>
+  }
+</div>

@@ -1,0 +1,25 @@
+@if (open()) {
+  <div class="ui-backdrop" (mousedown)="onBackdrop($event)">
+    <div
+      #dialog
+      class="ui-dialog"
+      [attr.data-size]="size()"
+      role="dialog"
+      aria-modal="true"
+      tabindex="-1"
+      [attr.aria-labelledby]="title() ? titleId : null"
+      (keydown)="onKeydown($event)"
+    >
+      <header class="ui-header">
+        @if (title()) { <h2 class="ui-title" [id]="titleId">{{ title() }}</h2> }
+        @if (showCloseButton()) {
+          <button type="button" class="ui-close" aria-label="Cerrar" (click)="close()">✕</button>
+        }
+      </header>
+
+      <div class="ui-body"><ng-content /></div>
+
+      <footer class="ui-footer"><ng-content select="[uiModalFooter]" /></footer>
+    </div>
+  </div>
+}

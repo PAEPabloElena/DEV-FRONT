@@ -7,11 +7,14 @@
     <div class="content"><div class="mobile-logo"><span class="mark" aria-hidden="true">P</span> PABLO ELENA</div>
       <div class="welcome-icon" aria-hidden="true">◉</div><p class="kicker">BIENVENIDO DE NUEVO</p><h1 id="login-title">Inicia sesión</h1><p class="subtitle">Introduce tus datos para acceder a tu espacio.</p>
       <form [formGroup]="loginForm" (ngSubmit)="submit()" novalidate>
-        <div class="field"><label for="username">Usuario</label><div class="input-wrap"><span aria-hidden="true">♙</span><input id="username" type="text" formControlName="username" autocomplete="username" placeholder="Tu nombre de usuario" [attr.aria-invalid]="loginForm.controls.username.invalid && loginForm.controls.username.touched" aria-describedby="username-error"></div>@if (loginForm.controls.username.invalid && loginForm.controls.username.touched) { <small class="error" id="username-error">Escribe tu nombre de usuario.</small> }</div>
-        <div class="field"><label for="password">Contraseña</label><div class="input-wrap"><span aria-hidden="true">▣</span><input id="password" type="password" formControlName="password" autocomplete="current-password" placeholder="Tu contraseña" [attr.aria-invalid]="loginForm.controls.password.invalid && loginForm.controls.password.touched" aria-describedby="password-error"></div>@if (loginForm.controls.password.invalid && loginForm.controls.password.touched) { <small class="error" id="password-error">Escribe tu contraseña.</small> }</div>
-        <button type="submit">Iniciar sesión <span aria-hidden="true">→</span></button>
+        <ui-input label="Usuario" formControlName="username" autocomplete="username" placeholder="Tu nombre de usuario" [required]="true"
+          [errorMessages]="{ required: 'Escribe tu nombre de usuario.' }"><span uiPrefix aria-hidden="true">♙</span></ui-input>
+        <ui-input label="Contraseña" type="password" formControlName="password" autocomplete="current-password" placeholder="Tu contraseña" [required]="true"
+          [errorMessages]="{ required: 'Escribe tu contraseña.' }"><span uiPrefix aria-hidden="true">▣</span></ui-input>
+        <ui-button type="submit" size="lg" [fullWidth]="true" [loading]="loading()">Iniciar sesión <span aria-hidden="true">→</span></ui-button>
         @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
       </form>
+      <a class="demo-link" routerLink="/ui-demo"><span aria-hidden="true">✦</span> Ver biblioteca de componentes UI</a>
       <footer><span>© 2026 Pablo Elena</span><span>▣ &nbsp;Acceso seguro</span></footer>
     </div>
   </section>

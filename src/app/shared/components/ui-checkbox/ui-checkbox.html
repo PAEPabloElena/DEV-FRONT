@@ -1,0 +1,27 @@
+<div class="ui-field" [class.has-error]="showError" [class.is-disabled]="disabledState()">
+  <label class="ui-check" [for]="inputId()">
+    <input
+      type="checkbox"
+      [id]="inputId()"
+      [checked]="checked()"
+      [indeterminate]="indeterminate()"
+      [disabled]="disabledState()"
+      [required]="required()"
+      [attr.aria-invalid]="showError"
+      [attr.aria-describedby]="showError || hint() ? messageId : null"
+      (change)="onToggle($event)"
+      (blur)="onBlur()"
+    />
+    <span class="ui-box" aria-hidden="true"></span>
+    <span class="ui-text">
+      {{ label() }}<ng-content />
+      @if (required()) { <span class="ui-required" aria-hidden="true">*</span> }
+    </span>
+  </label>
+
+  @if (showError) {
+    <p class="ui-message ui-error" [id]="messageId" role="alert">{{ errorText }}</p>
+  } @else if (hint()) {
+    <p class="ui-message ui-hint" [id]="messageId">{{ hint() }}</p>
+  }
+</div>

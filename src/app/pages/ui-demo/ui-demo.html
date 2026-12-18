@@ -1,0 +1,75 @@
+<main class="demo">
+  <header>
+    <h1>Biblioteca UI</h1>
+    <p>Demostración de la biblioteca de componentes UI. <a routerLink="/login">← Volver al login</a></p>
+  </header>
+
+  <form class="panel" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="grid">
+      <ui-input label="Nombre" placeholder="Tu nombre" formControlName="name" [required]="true" [clearable]="true"
+        hint="Mínimo 3 caracteres." (valueChange)="lastEvent.set('valueChange: ' + $event)" (blurred)="lastEvent.set('blurred: name')" />
+
+      <ui-input label="Correo electrónico" type="email" placeholder="nombre@dominio.com" formControlName="email"
+        autocomplete="email" [required]="true" [errorMessages]="{ required: 'Necesitamos tu correo.' }">
+        <span uiPrefix aria-hidden="true">@</span>
+      </ui-input>
+
+      <ui-input label="Contraseña" type="password" formControlName="password" autocomplete="new-password" [required]="true" />
+
+      <ui-input label="Edad" type="number" formControlName="age" hint="Entre 18 y 99." />
+
+      <ui-select label="País" formControlName="country" [options]="countries" [required]="true"
+        (valueChange)="lastEvent.set('select: ' + $event)" />
+
+      <ui-datepicker label="Fecha de nacimiento" formControlName="birth" [required]="true" [min]="minBirth" [max]="today"
+        hint="Formato dd/mm/aaaa. No puede ser futura." />
+
+      <ui-datepicker label="Cita (solo laborables)" formControlName="appointment" format="yyyy-MM-dd" [min]="today"
+        [dateFilter]="weekdaysOnly" hint="Formato aaaa-mm-dd." />
+
+      <ui-input label="Código (deshabilitado)" formControlName="code" />
+
+      <ui-input label="Tamaño grande" size="lg" placeholder="Uso independiente, sin formulario" />
+
+      <ui-checkbox class="full" label="Acepto los términos y condiciones" formControlName="terms" [required]="true"
+        [errorMessages]="{ required: 'Debes aceptar los términos.' }" />
+    </div>
+
+    <div class="actions">
+      <ui-button type="submit" [loading]="saving()">Enviar</ui-button>
+      <ui-button variant="secondary" (clicked)="reset()">Limpiar</ui-button>
+      <ui-button variant="outline" (clicked)="toggleDisabled()">Alternar nombre habilitado</ui-button>
+      <ui-button variant="danger" (clicked)="modalOpen.set(true)">Abrir modal</ui-button>
+      <ui-button variant="ghost" (clicked)="toast.info('Esto es un aviso informativo.')">Toast info</ui-button>
+      <ui-button variant="ghost" (clicked)="toast.warning('Cuidado con este cambio.', { duration: 0 })">Toast permanente</ui-button>
+    </div>
+  </form>
+
+  <ui-modal [(open)]="modalOpen" title="Confirmar acción" size="sm" (closed)="lastEvent.set('modal cerrado')">
+    <p>¿Seguro que quieres continuar? Esta acción no se puede deshacer.</p>
+    <ng-container uiModalFooter>
+      <ui-button variant="outline" (clicked)="modalOpen.set(false)">Cancelar</ui-button>
+      <ui-button variant="danger" (clicked)="modalOpen.set(false); toast.success('Acción confirmada.')">Confirmar</ui-button>
+    </ng-container>
+  </ui-modal>
+
+  <section class="panel" aria-labelledby="table-title">
+    <div class="table-head">
+      <h2 id="table-title">ui-table</h2>
+      <div class="actions">
+        <ui-button size="sm" variant="outline" (clicked)="reload()">Simular carga</ui-button>
+        <ui-button size="sm" variant="outline" (clicked)="tableEmpty.set(!tableEmpty())">
+          {{ tableEmpty() ? 'Con datos' : 'Sin datos' }}
+        </ui-button>
+      </div>
+    </div>
+    <ui-table caption="Listado de personas" [columns]="columns" [data]="tableData()" [actions]="tableActions" [loading]="tableLoading()"
+      [selectable]="true" [rowKey]="personKey" [pageSize]="5" [(selected)]="selectedPeople" (actionClick)="onTableAction($event)"
+      (sortChange)="lastEvent.set('sort: ' + ($event ? $event.key + ' ' + $event.direction : 'ninguno'))" />
+  </section>
+
+  <section class="panel" aria-live="polite">
+    <p><strong>Último evento:</strong> {{ lastEvent() }}</p>
+    @if (submitted(); as json) { <pre>{{ json }}</pre> }
+  </section>
+</main>

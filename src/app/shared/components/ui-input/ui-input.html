@@ -1,0 +1,52 @@
+<div class="ui-field" [class.has-error]="showError" [class.is-disabled]="disabledState()" [attr.data-size]="size()">
+  @if (label()) {
+    <label class="ui-label" [for]="inputId()">
+      {{ label() }}
+      @if (required()) { <span class="ui-required" aria-hidden="true">*</span> }
+    </label>
+  }
+
+  <div class="ui-control">
+    <span class="ui-affix ui-prefix"><ng-content select="[uiPrefix]" /></span>
+
+    <input
+      #field
+      class="ui-native"
+      [id]="inputId()"
+      [type]="effectiveType()"
+      [value]="value()"
+      [placeholder]="placeholder()"
+      [disabled]="disabledState()"
+      [readOnly]="readonly()"
+      [required]="required()"
+      [attr.maxlength]="maxlength()"
+      [attr.autocomplete]="autocomplete()"
+      [attr.aria-invalid]="showError"
+      [attr.aria-required]="required() ? 'true' : null"
+      [attr.aria-describedby]="describedBy"
+      (input)="onInput($event)"
+      (focus)="onFocus()"
+      (blur)="onBlur()"
+    />
+
+    @if (clearable() && value() && !disabledState() && !readonly()) {
+      <button type="button" class="ui-action" aria-label="Borrar contenido" (click)="clear(field)">✕</button>
+    }
+    @if (type() === 'password' && !disabledState()) {
+      <button
+        type="button"
+        class="ui-action"
+        [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+        [attr.aria-pressed]="showPassword()"
+        (click)="togglePassword()"
+      >{{ showPassword() ? 'Ocultar' : 'Mostrar' }}</button>
+    }
+    <span class="ui-affix ui-suffix"><ng-content select="[uiSuffix]" /></span>
+  </div>
+
+  @if (showError) {
+    <p class="ui-message ui-error" [id]="errorId" role="alert">{{ errorText }}</p>
+  } @else if (hint()) {
+    <p class="ui-message ui-hint" [id]="hintId">{{ hint() }}</p>
+  }
+</div>
