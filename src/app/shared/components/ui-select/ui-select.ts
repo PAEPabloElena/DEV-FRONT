@@ -1,4 +1,4 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
 
 export interface UiSelectOption<T = unknown> {
@@ -30,12 +30,14 @@ export class UiSelect implements ControlValueAccessor {
   readonly focused = output<void>();
   readonly blurred = output<void>();
 
-  // Índice de la opción elegida; -1 = sin selección (permite valores no string)
-  protected readonly selectedIndex = signal(-1);
   protected readonly disabledState = signal(false);
 
   private readonly ngControl = inject(NgControl, { self: true, optional: true });
-  private pendingValue: unknown = null;
+  private readonly pendingValue = signal<unknown>(null);
+  // Se recalcula tanto al cambiar el valor del formulario como al llegar las opciones.
+  protected readonly currentIndex = computed(() =>
+    this.options().findIndex((option) => option.value === this.pendingValue()),
+  );
   private onChange: (value: unknown) => void = () => {};
   private onTouched: () => void = () => {};
 
@@ -60,17 +62,10 @@ export class UiSelect implements ControlValueAccessor {
     return key === 'required' ? 'Selecciona una opción.' : 'El valor no es válido.';
   }
 
-  protected get currentIndex(): number {
-    // Recalcula contra las opciones actuales por si llegan después de writeValue
-    const idx = this.options().findIndex((o) => o.value === this.pendingValue);
-    return idx;
-  }
-
   protected onSelect(event: Event): void {
     const idx = Number((event.target as HTMLSelectElement).value);
     const value = idx >= 0 ? this.options()[idx].value : null;
-    this.pendingValue = value;
-    this.selectedIndex.set(idx);
+    this.pendingValue.set(value);
     this.onChange(value);
     this.valueChange.emit(value);
   }
@@ -81,8 +76,7 @@ export class UiSelect implements ControlValueAccessor {
   }
 
   writeValue(value: unknown): void {
-    this.pendingValue = value;
-    this.selectedIndex.set(this.currentIndex);
+    this.pendingValue.set(value);
   }
 
   registerOnChange(fn: (value: unknown) => void): void {
