@@ -64,6 +64,7 @@ export class Users {
     this.auth.isAdmin()
       ? [
           { id: 'edit', label: 'Editar' },
+          { id: 'password', label: 'Cambiar contraseña' },
           { id: 'delete', label: 'Eliminar', variant: 'danger' },
         ]
       : [],
@@ -74,26 +75,37 @@ export class Users {
   protected readonly editing = signal<User | null>(null);
   protected readonly deleting = signal<User | null>(null);
   protected readonly deleteOpen = signal(false);
+  protected readonly passwordUser = signal<User | null>(null);
+  protected readonly passwordOpen = signal(false);
   protected readonly saving = signal(false);
   protected readonly deleteBusy = signal(false);
+  protected readonly passwordBusy = signal(false);
 
   protected readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(3)]],
     email: ['', [Validators.required, Validators.email]],
     role: this.fb.control<number | string | null>(null, Validators.required),
     estado: this.fb.control<string | null>(null, Validators.required),
+    password: ['', [Validators.required, Validators.minLength(8)]],
+  });
+  protected readonly passwordForm = this.fb.nonNullable.group({
+    password: ['', [Validators.required, Validators.minLength(8)]],
   });
 
   protected openCreate(): void {
     this.editing.set(null);
     this.form.controls.email.enable();
-    this.form.reset({ name: '', email: '', role: null, estado: 'Activo' });
+    this.form.controls.password.setValidators([Validators.required, Validators.minLength(8)]);
+    this.form.reset({ name: '', email: '', role: null, estado: 'Activo', password: '' });
+    this.form.controls.password.updateValueAndValidity();
     this.formOpen.set(true);
   }
 
   protected onAction({ action, row }: UiTableActionEvent<User>): void {
     if (action.id === 'edit') {
       this.editing.set(row);
+      this.form.controls.password.clearValidators();
+      this.form.controls.password.updateValueAndValidity();
       // El email identifica al usuario en la API (PUT /api/Usuarios/{email}), por eso no se edita.
       this.form.controls.email.disable();
       const selectedRole = this.findRole(row.roles[0]);
@@ -102,9 +114,14 @@ export class Users {
         email: row.email,
         role: selectedRole ? roleValue(selectedRole) : null,
         estado: row.estado,
+        password: '',
       });
       this.syncEditingRole();
       this.formOpen.set(true);
+    } else if (action.id === 'password') {
+      this.passwordUser.set(row);
+      this.passwordForm.reset({ password: '' });
+      this.passwordOpen.set(true);
     } else {
       this.deleting.set(row);
       this.deleteOpen.set(true);
@@ -129,7 +146,9 @@ export class Users {
     const data: User = { name: value.name, email: value.email, roles, estado: value.estado as string };
 
     this.saving.set(true);
-    const request = current ? this.usuariosService.actualizar(current.email, data) : this.usuariosService.crear(data);
+    const request = current
+      ? this.usuariosService.actualizar(current.email, data)
+      : this.usuariosService.crear(data, value.password);
     request.subscribe({
       next: (saved) => {
         const user = saved ?? data;
@@ -159,6 +178,28 @@ export class Users {
       error: (err: HttpErrorResponse) => {
         this.deleteBusy.set(false);
         this.toast.error(this.errorMessage(err, 'No se pudo eliminar el usuario.'));
+      },
+    });
+  }
+
+  protected changePassword(): void {
+    if (this.passwordForm.invalid) {
+      this.passwordForm.markAllAsTouched();
+      this.toast.error('La contraseña debe tener al menos 8 caracteres.');
+      return;
+    }
+    const user = this.passwordUser();
+    if (!user) return;
+    this.passwordBusy.set(true);
+    this.usuariosService.cambiarPassword(user.email, this.passwordForm.controls.password.value).subscribe({
+      next: () => {
+        this.passwordBusy.set(false);
+        this.passwordOpen.set(false);
+        this.toast.success(`Contraseña de ${user.name} actualizada.`);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.passwordBusy.set(false);
+        this.toast.error(this.errorMessage(err, 'No se pudo cambiar la contraseña.'));
       },
     });
   }

@@ -33,7 +33,7 @@ Este archivo resume el estado conocido del proyecto para retomar trabajo en futu
 
 - Las llamadas usan rutas relativas `/api/...`; el código comenta que el proxy de desarrollo las dirige a la API.
 - `POST /api/Auth/login`: envía `{ usuario, password }`; el servicio extrae usuario, token y roles de la respuesta o claims JWT.
-- `GET /api/Usuarios`, `POST /api/Usuarios`, `PUT /api/Usuarios/{email}`, `DELETE /api/Usuarios/{email}`.
+- `GET /api/Usuarios`, `POST /api/Usuarios` (requiere `{ email, nombre, password, estado, roles }` y permiso `usuarios.crear`), `PUT /api/Usuarios/{email}`, `PUT /api/Usuarios/{email}/password`, `DELETE /api/Usuarios/{email}`.
 - `GET /api/Roles`, `GET /api/Menu`, `GET /api/Menu/{id}/submenu`.
 - La sesión se guarda en `sessionStorage` bajo `session-user`, `session-token` y `session-roles`.
 - La pantalla de usuarios usa email como identificador, permite CRUD y muestra acciones de edición/borrado si el rol es `administrador` o `admin`.

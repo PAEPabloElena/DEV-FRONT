@@ -6,6 +6,7 @@ import { Observable, map } from 'rxjs';
 export interface User { email: string; name: string; estado: string; roles: string[]; }
 
 interface UsuarioDto { email: string; nombre: string; estado: string; roles: string[]; }
+interface CrearUsuarioDto extends UsuarioDto { password: string; }
 
 @Injectable({ providedIn: 'root' })
 export class UsuariosService {
@@ -17,8 +18,9 @@ export class UsuariosService {
   }
 
   /** POST /api/Usuarios */
-  crear(user: User): Observable<User> {
-    return this.http.post<UsuarioDto>('/api/Usuarios', toDto(user)).pipe(map(fromDto));
+  crear(user: User, password: string): Observable<User> {
+    const body: CrearUsuarioDto = { ...toDto(user), password };
+    return this.http.post<UsuarioDto>('/api/Usuarios', body).pipe(map(fromDto));
   }
 
   /** PUT /api/Usuarios/{email} */
@@ -29,6 +31,11 @@ export class UsuariosService {
   /** DELETE /api/Usuarios/{email} */
   eliminar(email: string): Observable<void> {
     return this.http.delete<void>(`/api/Usuarios/${encodeURIComponent(email)}`);
+  }
+
+  /** PUT /api/Usuarios/{email}/password */
+  cambiarPassword(email: string, password: string): Observable<void> {
+    return this.http.put<void>(`/api/Usuarios/${encodeURIComponent(email)}/password`, { password });
   }
 }
 
