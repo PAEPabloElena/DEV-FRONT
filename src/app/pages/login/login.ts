@@ -22,13 +22,14 @@ export class Login {
     this.loading.set(true);
     this.auth.signIn(this.loginForm.getRawValue()).subscribe({
       next: () => { this.loading.set(false); this.router.navigate(['/index']); },
-      error: (err: HttpErrorResponse) => {
+      error: (err: unknown) => {
         this.loading.set(false);
         this.toast.error(this.errorMessage(err), { title: 'No se pudo iniciar sesión' });
       },
     });
   }
-  private errorMessage(err: HttpErrorResponse): string {
+  private errorMessage(err: unknown): string {
+    if (!(err instanceof HttpErrorResponse)) return 'La API no devolvió un token de sesión válido.';
     if (err.status === 0) return 'No se pudo conectar con el servidor.';
     if (err.status === 400 || err.status === 401 || err.status === 403) return 'Usuario o contraseña incorrectos.';
     return 'Se produjo un error inesperado. Inténtalo de nuevo.';

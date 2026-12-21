@@ -80,7 +80,7 @@ export class UiDemo {
   protected readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(3)]],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
+    password: ['', [Validators.required, Validators.minLength(12)]],
     age: ['', [Validators.min(18), Validators.max(99)]],
     country: this.fb.control<string | null>(null, Validators.required),
     birth: this.fb.control<Date | null>(null, Validators.required),

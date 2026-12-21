@@ -15,7 +15,7 @@
       <ui-input label="Nombre" formControlName="name" [required]="true" hint="Mínimo 3 caracteres." />
       <ui-input label="Correo electrónico" type="email" formControlName="email" autocomplete="off" [required]="true" />
       @if (!editing()) {
-        <ui-input label="Contraseña" type="password" formControlName="password" autocomplete="new-password" [required]="true" hint="Mínimo 8 caracteres." />
+        <ui-input label="Contraseña" type="password" formControlName="password" autocomplete="new-password" [required]="true" hint="Mínimo 12 caracteres." />
       }
       <ui-select label="Rol" formControlName="role" [options]="roleOptions()" [required]="true" />
       <ui-select label="Estado" formControlName="estado" [options]="estadoOptions()" [required]="true" />
@@ -37,7 +37,7 @@
   <ui-modal [(open)]="passwordOpen" title="Cambiar contraseña" size="sm">
     <form id="user-password-form" class="form" [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
       <p>Nueva contraseña para <strong>{{ passwordUser()?.name }}</strong>.</p>
-      <ui-input label="Nueva contraseña" type="password" formControlName="password" autocomplete="new-password" [required]="true" hint="Mínimo 8 caracteres." />
+      <ui-input label="Nueva contraseña" type="password" formControlName="password" autocomplete="new-password" [required]="true" hint="Mínimo 12 caracteres." />
     </form>
     <ng-container uiModalFooter>
       <ui-button variant="outline" (clicked)="passwordOpen.set(false)">Cancelar</ui-button>

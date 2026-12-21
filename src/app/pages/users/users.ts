@@ -86,16 +86,16 @@ export class Users {
     email: ['', [Validators.required, Validators.email]],
     role: this.fb.control<number | string | null>(null, Validators.required),
     estado: this.fb.control<string | null>(null, Validators.required),
-    password: ['', [Validators.required, Validators.minLength(8)]],
+    password: ['', [Validators.required, Validators.minLength(12)]],
   });
   protected readonly passwordForm = this.fb.nonNullable.group({
-    password: ['', [Validators.required, Validators.minLength(8)]],
+    password: ['', [Validators.required, Validators.minLength(12)]],
   });
 
   protected openCreate(): void {
     this.editing.set(null);
     this.form.controls.email.enable();
-    this.form.controls.password.setValidators([Validators.required, Validators.minLength(8)]);
+    this.form.controls.password.setValidators([Validators.required, Validators.minLength(12)]);
     this.form.reset({ name: '', email: '', role: null, estado: 'Activo', password: '' });
     this.form.controls.password.updateValueAndValidity();
     this.formOpen.set(true);
@@ -185,7 +185,7 @@ export class Users {
   protected changePassword(): void {
     if (this.passwordForm.invalid) {
       this.passwordForm.markAllAsTouched();
-      this.toast.error('La contraseña debe tener al menos 8 caracteres.');
+      this.toast.error('La contraseña debe tener al menos 12 caracteres.');
       return;
     }
     const user = this.passwordUser();
