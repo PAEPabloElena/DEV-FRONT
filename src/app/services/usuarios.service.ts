@@ -3,9 +3,9 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 /** Contrato de la API (/api/Usuarios): el email identifica al usuario. */
-export interface User { email: string; name: string; estado: string; roles: string[]; }
+export interface User { id?: number; email: string; name: string; estado: string; roles: string[]; }
 
-interface UsuarioDto { email: string; nombre: string; estado: string; roles: string[]; }
+interface UsuarioDto { id?: number; email: string; nombre: string; estado: string; roles: string[]; }
 interface CrearUsuarioDto extends UsuarioDto { password: string; }
 interface ActualizarUsuarioDto { nombre: string; password: string | null; estado: string; roles: string[]; }
 
@@ -47,7 +47,7 @@ export class UsuariosService {
 }
 
 function fromDto(dto: UsuarioDto): User {
-  return { email: dto.email, name: dto.nombre, estado: dto.estado, roles: dto.roles ?? [] };
+  return { id: dto.id, email: dto.email, name: dto.nombre, estado: dto.estado, roles: dto.roles ?? [] };
 }
 
 function toDto(user: User): UsuarioDto {

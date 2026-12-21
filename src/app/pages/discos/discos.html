@@ -1,0 +1,41 @@
+<main class="discos">
+  <section class="panel" aria-labelledby="discos-title">
+    <div class="head">
+      <div>
+        <h1 id="discos-title">Discos</h1>
+        @if (currentUser(); as user) {
+          <p>Discos de <strong>{{ user.name }}</strong> ({{ user.email }})</p>
+        }
+      </div>
+      @if (canManage()) {
+        <ui-button (clicked)="openCreate()">Nuevo disco</ui-button>
+      }
+    </div>
+
+    <ui-table caption="Discos del usuario conectado" [columns]="columns" [data]="discos()" [actions]="actions()"
+      [rowKey]="discoKey" [loading]="loading()" [pageSize]="10" (actionClick)="onAction($event)" />
+  </section>
+
+  <ui-modal [(open)]="formOpen" [title]="editing() ? 'Editar disco' : 'Nuevo disco'" size="sm">
+    <form id="disco-form" class="form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <ui-input label="Nombre" formControlName="nombre" [required]="true" [maxlength]="150" />
+      <ui-input label="Tipo" formControlName="tipo" [required]="true" [maxlength]="60" hint="Por ejemplo: HDD, SSD o NVMe." />
+      <ui-input label="Marca" formControlName="marca" [maxlength]="100" />
+      <ui-input label="Modelo" formControlName="modelo" [maxlength]="100" />
+      <ui-input label="Número de serie" formControlName="numeroSerie" [maxlength]="100" />
+      <ui-input label="Capacidad (GB)" type="number" formControlName="capacidadGb" hint="Opcional; introduce un entero mayor que cero." />
+    </form>
+    <ng-container uiModalFooter>
+      <ui-button variant="outline" (clicked)="formOpen.set(false)">Cancelar</ui-button>
+      <ui-button [loading]="saving()" (clicked)="save()">Guardar</ui-button>
+    </ng-container>
+  </ui-modal>
+
+  <ui-modal [(open)]="deleteOpen" title="Eliminar disco" size="sm">
+    <p>¿Seguro que quieres eliminar <strong>{{ deleting()?.nombre }}</strong>?</p>
+    <ng-container uiModalFooter>
+      <ui-button variant="outline" (clicked)="deleteOpen.set(false)">Cancelar</ui-button>
+      <ui-button variant="danger" [loading]="deleteBusy()" (clicked)="confirmDelete()">Eliminar</ui-button>
+    </ng-container>
+  </ui-modal>
+</main>
