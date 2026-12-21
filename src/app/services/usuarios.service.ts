@@ -7,6 +7,7 @@ export interface User { email: string; name: string; estado: string; roles: stri
 
 interface UsuarioDto { email: string; nombre: string; estado: string; roles: string[]; }
 interface CrearUsuarioDto extends UsuarioDto { password: string; }
+interface ActualizarUsuarioDto { nombre: string; password: string | null; estado: string; roles: string[]; }
 
 @Injectable({ providedIn: 'root' })
 export class UsuariosService {
@@ -25,7 +26,13 @@ export class UsuariosService {
 
   /** PUT /api/Usuarios/{email} */
   actualizar(email: string, user: User): Observable<User> {
-    return this.http.put<UsuarioDto>(`/api/Usuarios/${encodeURIComponent(email)}`, toDto(user)).pipe(map(fromDto));
+    const body: ActualizarUsuarioDto = {
+      nombre: user.name,
+      password: null,
+      estado: user.estado,
+      roles: user.roles,
+    };
+    return this.http.put<UsuarioDto>(`/api/Usuarios/${encodeURIComponent(email)}`, body).pipe(map(fromDto));
   }
 
   /** DELETE /api/Usuarios/{email} */

@@ -207,6 +207,13 @@ export class Users {
   private errorMessage(err: HttpErrorResponse, fallback: string): string {
     if (err.status === 403) return 'No tienes permisos para realizar esta acción.';
     if (err.status === 409) return 'Ya existe un usuario con ese correo.';
+    if (err.status === 400) {
+      const body = err.error as { mensaje?: unknown; title?: unknown } | null;
+      if (typeof body?.mensaje === 'string') return body.mensaje;
+      if (typeof body?.title === 'string') return body.title;
+      return 'La API rechazó los datos del usuario. Revisa los campos y permisos requeridos.';
+    }
+    if (err.status === 500) return 'La API tuvo un error interno. Revisa sus logs para ver la causa.';
     return fallback;
   }
 
