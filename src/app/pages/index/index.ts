@@ -72,7 +72,7 @@ export class Index {
     if (/^https?:\/\//i.test(screen)) {
       const url = new URL(screen);
       if (url.origin !== window.location.origin) {
-        window.location.href = url.href;
+        this.toast.error('El destino externo del menú no está autorizado.');
         return;
       }
       screen = url.pathname;
