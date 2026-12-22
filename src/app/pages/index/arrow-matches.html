@@ -1,0 +1,92 @@
+<section class="matches-panel" aria-labelledby="matches-title">
+  <div class="matches-heading">
+    <div>
+      <span class="matches-kicker">ARROW · EQUIPO</span>
+      <h2 id="matches-title">Partidos</h2>
+      <p>Último resultado y próximo encuentro.</p>
+    </div>
+    <img class="matches-logo" src="/arrow-logo.png" alt="" aria-hidden="true" />
+  </div>
+
+  @if (loading()) {
+    <div class="match-grid" aria-busy="true">
+      <div class="match-skeleton" role="status">Cargando partidos…</div>
+      <div class="match-skeleton" aria-hidden="true"></div>
+    </div>
+  } @else if (error()) {
+    <div class="matches-error" role="alert">
+      <p>No se pudieron cargar los partidos.</p>
+      <ui-button size="sm" variant="outline" (clicked)="load()">Reintentar</ui-button>
+    </div>
+  } @else if (matches(); as data) {
+    <div class="match-grid">
+      @if (data.ultimoPartido; as match) {
+        <article class="match-card" [attr.data-outcome]="outcome(match)">
+          <div class="match-card-head">
+            <span class="match-label">Último partido</span>
+            @if (outcome(match) === 'win') {
+              <span class="win-badge">Victoria</span>
+            } @else if (outcome(match) === 'draw') {
+              <span class="result-badge">Empate</span>
+            } @else if (outcome(match) === 'loss') {
+              <span class="result-badge">Finalizado</span>
+            }
+          </div>
+          <p class="match-competition">{{ match.competicion }} · Jornada {{ match.jornada }}</p>
+          <div class="match-teams">
+            <div class="team" [class.arrow-team]="isArrowTeam(match.local)">
+              @if (isArrowTeam(match.local)) { <img src="/arrow-logo.png" alt="" aria-hidden="true" /> }
+              <span>{{ match.local }}</span>
+            </div>
+            <span class="match-score">{{ match.resultado || 'VS' }}</span>
+            <div class="team" [class.arrow-team]="isArrowTeam(match.visitante)">
+              @if (isArrowTeam(match.visitante)) { <img src="/arrow-logo.png" alt="" aria-hidden="true" /> }
+              <span>{{ match.visitante }}</span>
+            </div>
+          </div>
+          <div class="match-details">
+            <span>{{ formatDate(match.fecha) }}</span>
+            <span>{{ match.hora.slice(0, 5) }}</span>
+            <span>{{ match.campo }}</span>
+          </div>
+        </article>
+      } @else {
+        <article class="match-card match-empty">
+          <span class="match-label">Último partido</span>
+          <p>No hay un resultado reciente disponible.</p>
+        </article>
+      }
+
+      @if (data.proximoPartido; as match) {
+        <article class="match-card match-upcoming">
+          <div class="match-card-head">
+            <span class="match-label">Próximo partido</span>
+            <span class="upcoming-badge">Próximamente</span>
+          </div>
+          <p class="match-competition">{{ match.competicion }} · Jornada {{ match.jornada }}</p>
+          <div class="match-teams">
+            <div class="team" [class.arrow-team]="isArrowTeam(match.local)">
+              @if (isArrowTeam(match.local)) { <img src="/arrow-logo.png" alt="" aria-hidden="true" /> }
+              <span>{{ match.local }}</span>
+            </div>
+            <span class="match-score">{{ match.resultado || 'VS' }}</span>
+            <div class="team" [class.arrow-team]="isArrowTeam(match.visitante)">
+              @if (isArrowTeam(match.visitante)) { <img src="/arrow-logo.png" alt="" aria-hidden="true" /> }
+              <span>{{ match.visitante }}</span>
+            </div>
+          </div>
+          <div class="match-details">
+            <span>{{ formatDate(match.fecha) }}</span>
+            <span>{{ match.hora.slice(0, 5) }}</span>
+            <span>{{ match.campo }}</span>
+          </div>
+        </article>
+      } @else {
+        <article class="match-card match-empty">
+          <span class="match-label">Próximo partido</span>
+          <p>No hay un próximo encuentro disponible.</p>
+        </article>
+      }
+    </div>
+  }
+</section>

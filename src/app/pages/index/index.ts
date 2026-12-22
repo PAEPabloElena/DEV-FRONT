@@ -4,10 +4,11 @@ import { Subscription } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { MenuItem, MenuService } from '../../services/menu.service';
 import { UiButton, UiToastService } from '../../shared/components';
+import { ArrowMatches } from './arrow-matches';
 
 @Component({
   selector: 'app-index',
-  imports: [RouterLink, RouterOutlet, UiButton],
+  imports: [RouterLink, RouterOutlet, UiButton, ArrowMatches],
   templateUrl: './index.html',
   styleUrl: './index.scss',
 })

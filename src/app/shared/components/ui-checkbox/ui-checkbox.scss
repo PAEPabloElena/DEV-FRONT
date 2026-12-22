@@ -1,6 +1,6 @@
-:host { display: block; --ui-primary: #285d53; --ui-error: #c0392b; --ui-muted: #6b7686; }
+:host { display: block; --ui-primary: var(--brand-ink); --ui-error: var(--danger); --ui-muted: var(--muted); }
 
-.ui-field { display: flex; flex-direction: column; gap: 4px; color: #202b3c; }
+.ui-field { display: flex; flex-direction: column; gap: 4px; color: var(--ink); }
 
 .ui-check { display: inline-flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 14.5px; line-height: 20px; }
 
@@ -10,19 +10,19 @@ input {
 
 .ui-box {
   flex: none; position: relative; width: 20px; height: 20px; background: #fff;
-  border: 1.5px solid #b3bec9; border-radius: 6px; transition: background-color .15s, border-color .15s, box-shadow .15s;
+  border: 1.5px solid var(--line-strong); border-radius: 6px; transition: background-color var(--transition), border-color var(--transition), box-shadow var(--transition);
 
   &::after {
     content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px;
-    border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); transition: transform .12s;
+    border: solid var(--brand-ink); border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); transition: transform var(--transition);
   }
 }
 
 .ui-check:hover .ui-box { border-color: var(--ui-primary); }
-input:checked + .ui-box, input:indeterminate + .ui-box { background: var(--ui-primary); border-color: var(--ui-primary); }
+input:checked + .ui-box, input:indeterminate + .ui-box { background: var(--brand-lime); border-color: var(--brand-lime); }
 input:checked + .ui-box::after { transform: rotate(45deg) scale(1); }
 input:indeterminate + .ui-box::after { left: 4px; top: 8px; width: 10px; height: 0; border-width: 0 0 2px; transform: none; }
-input:focus-visible + .ui-box { box-shadow: 0 0 0 3px #285d5340; }
+input:focus-visible + .ui-box { box-shadow: 0 0 0 3px #8dbb2470; }
 
 .ui-required { margin-left: 2px; color: var(--ui-error); }
 .ui-message { margin: 0 0 0 30px; font-size: 12.5px; }

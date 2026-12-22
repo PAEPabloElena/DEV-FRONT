@@ -1,0 +1,75 @@
+<main class="clasificacion">
+  <section class="panel" aria-labelledby="clasificacion-title">
+    <div class="head">
+      <div>
+        <h1 id="clasificacion-title">Clasificación</h1>
+        <p>Selecciona competición, grupo y jornada para consultar la clasificación.</p>
+      </div>
+    </div>
+
+    @if (loadingMetadatos()) {
+      <p class="status" role="status">Cargando competiciones…</p>
+    } @else {
+      <form class="filters" [formGroup]="filters" (ngSubmit)="loadClasificacion()">
+        <ui-select
+          label="Competición"
+          [options]="competicionOptions()"
+          inputId="clasificacion-competicion"
+          [required]="true"
+          formControlName="competicion"
+          (valueChange)="onCompeticionChange($event)"
+        />
+        <ui-select
+          label="Grupo"
+          [options]="grupoOptions()"
+          inputId="clasificacion-grupo"
+          [required]="true"
+          formControlName="grupo"
+          (valueChange)="onGrupoChange($event)"
+        />
+        <ui-select
+          label="Jornada"
+          [options]="jornadaOptions()"
+          inputId="clasificacion-jornada"
+          [required]="true"
+          formControlName="jornada"
+        />
+        <button class="submit" type="submit" [disabled]="loadingClasificacion()">
+          {{ loadingClasificacion() ? 'Cargando…' : 'Consultar clasificación' }}
+        </button>
+      </form>
+    }
+
+    @if (hasSearched()) {
+      <ui-table
+        caption="Clasificación"
+        [columns]="columns"
+        [data]="clasificacion()"
+        [actions]="actions()"
+        [rowKey]="rowKey"
+        [loading]="loadingClasificacion()"
+        (actionClick)="onAction($event)"
+        emptyMessage="No hay clasificación para los filtros seleccionados."
+      />
+    }
+  </section>
+
+  <ui-modal [(open)]="editOpen" title="Editar clasificación" size="lg">
+    <p class="edit-help">Puedes corregir los campos y guardar los cambios. El identificador no se puede modificar.</p>
+    <form class="edit-form" [formGroup]="editForm" (ngSubmit)="saveChanges()" novalidate>
+      @for (field of editFields(); track field.key) {
+        <ui-input
+          [label]="field.label"
+          [type]="field.type"
+          [formControlName]="field.key"
+        />
+      }
+    </form>
+    <ng-container uiModalFooter>
+      <button class="cancel" type="button" (click)="editOpen.set(false)">Cancelar</button>
+      <button class="submit" type="button" [disabled]="saving()" (click)="saveChanges()">
+        {{ saving() ? 'Guardando…' : 'Guardar cambios' }}
+      </button>
+    </ng-container>
+  </ui-modal>
+</main>

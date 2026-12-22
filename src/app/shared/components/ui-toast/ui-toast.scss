@@ -9,26 +9,26 @@
 }
 
 .ui-toast {
-  --c: #285d53;
-  display: flex; align-items: flex-start; gap: 12px; padding: 14px; pointer-events: auto; color: #202b3c;
-  background: #fff; border: 1px solid #e8ecea; border-left: 4px solid var(--c); border-radius: 12px;
-  box-shadow: 0 12px 32px #22313d26; animation: ui-in .2s ease-out;
+  --c: var(--brand-ink);
+  display: flex; align-items: flex-start; gap: 12px; padding: 14px; pointer-events: auto; color: var(--ink);
+  background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 14px;
+  box-shadow: var(--shadow-card); animation: ui-in .2s ease-out;
 
-  &[data-type='error'] { --c: #c0392b; }
-  &[data-type='warning'] { --c: #c77d0a; }
+  &[data-type='error'] { --c: var(--danger); }
+  &[data-type='warning'] { --c: var(--warning); }
   &[data-type='info'] { --c: #2c6fb7; }
 }
 
 .ui-icon {
   flex: none; display: grid; place-items: center; width: 22px; height: 22px; color: #fff; background: var(--c);
-  border-radius: 50%; font-size: 12px; font-weight: 700;
+  border-radius: 8px; font-size: 12px; font-weight: 800;
 }
 
 .ui-text { display: flex; flex: 1; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.4; }
 
 .ui-dismiss {
-  flex: none; width: 24px; height: 24px; color: #6b7686; background: none; border: 0; border-radius: 6px; cursor: pointer;
-  &:hover { background: #eef1f4; }
+  flex: none; width: 28px; height: 28px; color: var(--muted); background: none; border: 0; border-radius: 8px; cursor: pointer;
+  &:hover { color: var(--ink); background: var(--surface-muted); }
   &:focus-visible { outline: 2px solid var(--c); }
 }
 

@@ -110,9 +110,15 @@
               }
               @for (col of visibleColumns(); track col.key) {
                 <td [attr.data-align]="col.align ?? 'left'">
+                  @let imageSrc = col.image?.(row);
                   @if (col.values) {
                     <span class="ui-chips">
                       @for (v of cellValues(row, col); track v) { <span class="ui-chip">{{ v }}</span> }
+                    </span>
+                  } @else if (imageSrc) {
+                    <span class="ui-cell-with-image">
+                      <img class="ui-cell-image" [src]="imageSrc" alt="" aria-hidden="true" loading="lazy" />
+                      {{ text(row, col) }}
                     </span>
                   } @else {
                     {{ text(row, col) }}

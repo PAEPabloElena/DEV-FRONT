@@ -1,0 +1,62 @@
+<main class="resultados">
+  <section class="panel" aria-labelledby="resultados-title">
+    <div class="head">
+      <div>
+        <h1 id="resultados-title">Resultados</h1>
+        <p>Selecciona temporada, competición, grupo y jornada para consultar los partidos.</p>
+      </div>
+    </div>
+
+    @if (seasonsLoading()) {
+      <p class="status" role="status">Cargando temporadas…</p>
+    } @else {
+      <form class="filters" [formGroup]="form" (ngSubmit)="loadResultados()">
+        <ui-select
+          label="Temporada"
+          [options]="temporadaOptions()"
+          inputId="resultados-temporada"
+          [required]="true"
+          formControlName="temporada"
+          (valueChange)="onTemporadaChange($event)"
+        />
+        <ui-select
+          label="Competición"
+          [options]="competicionOptions()"
+          inputId="resultados-competicion"
+          [required]="true"
+          formControlName="competicion"
+          (valueChange)="onCompeticionChange($event)"
+        />
+        <ui-select
+          label="Grupo"
+          [options]="grupoOptions()"
+          inputId="resultados-grupo"
+          [required]="true"
+          formControlName="grupo"
+          (valueChange)="onGrupoChange($event)"
+        />
+        <ui-select
+          label="Jornada"
+          [options]="jornadaOptions()"
+          inputId="resultados-jornada"
+          [required]="true"
+          formControlName="jornada"
+        />
+        <button class="submit" type="submit" [disabled]="resultsLoading()">
+          {{ resultsLoading() ? 'Cargando…' : 'Consultar resultados' }}
+        </button>
+      </form>
+    }
+
+    @if (hasSearched()) {
+      <ui-table
+        caption="Resultados de la jornada"
+        [columns]="columns"
+        [data]="resultados()"
+        [rowKey]="resultadoKey"
+        [loading]="resultsLoading()"
+        emptyMessage="No hay resultados para los filtros seleccionados."
+      />
+    }
+  </section>
+</main>

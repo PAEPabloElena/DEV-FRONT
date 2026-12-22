@@ -1,13 +1,13 @@
-:host { --ui-primary: #285d53; --ui-text: #202b3c; }
+:host { --ui-primary: var(--brand-ink); --ui-text: var(--ink); }
 
 .ui-backdrop {
   position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px;
-  background: #101a2399; backdrop-filter: blur(2px); animation: ui-fade .15s ease-out;
+  background: #10170cb8; backdrop-filter: blur(5px); animation: ui-fade var(--transition) ease-out;
 }
 
 .ui-dialog {
   display: flex; flex-direction: column; width: 100%; max-height: min(90vh, 760px); color: var(--ui-text);
-  background: #fff; border-radius: 16px; box-shadow: 0 30px 80px #10202e40; outline: 0; animation: ui-pop .18s ease-out;
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-raised); outline: 0; animation: ui-pop .18s ease-out;
 
   &[data-size='sm'] { max-width: 400px; }
   &[data-size='md'] { max-width: 560px; }
@@ -15,12 +15,12 @@
 }
 
 .ui-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 24px 0; }
-.ui-title { margin: 0; font-size: 20px; }
+.ui-title { margin: 0; color: var(--ink); font-size: 21px; letter-spacing: -.025em; }
 
 .ui-close {
-  margin-left: auto; width: 32px; height: 32px; color: #6b7686; background: none; border: 0; border-radius: 8px; cursor: pointer;
-  &:hover { background: #eef1f4; }
-  &:focus-visible { outline: 2px solid var(--ui-primary); }
+  margin-left: auto; width: 36px; height: 36px; color: var(--muted); background: none; border: 0; border-radius: 9px; cursor: pointer;
+  &:hover { color: var(--ink); background: var(--surface-muted); }
+  &:focus-visible { outline: 3px solid var(--focus); }
 }
 
 .ui-body { flex: 1; padding: 16px 24px; overflow-y: auto; line-height: 1.55; }

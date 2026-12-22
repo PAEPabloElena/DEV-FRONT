@@ -14,6 +14,8 @@ export interface UiTableColumn<T = any> {
   align?: 'left' | 'center' | 'right';
   /** Texto mostrado en la celda; por defecto row[key]. */
   format?: (row: T) => string;
+  /** Imagen decorativa opcional que se muestra junto al texto de la celda. */
+  image?: (row: T) => string | null;
   /** Valor usado para ordenar; por defecto row[key]. */
   sortValue?: (row: T) => UiSortValue;
   /** Para columnas con varios valores (arrays): se pintan como etiquetas y alimentan el filtro tipo combo. */

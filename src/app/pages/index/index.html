@@ -1,6 +1,6 @@
 <main class="home">
   <header class="bar">
-    <div class="logo"><span class="mark" aria-hidden="true">P</span> PABLO ELENA</div>
+    <div class="logo"><img class="brand-mark" src="/arrow-logo.png" alt="" aria-hidden="true" /><span>ARROW</span></div>
     <div class="user">
       <span>Hola, <strong>{{ auth.user() }}</strong></span>
       <ui-button size="sm" variant="outline" (clicked)="logout()">Cerrar sesión</ui-button>
@@ -59,8 +59,9 @@
             <h1>Bienvenido, {{ auth.user() }}</h1>
             <p>Sesión iniciada correctamente. Selecciona una opción del menú o accede directamente a una de las herramientas.</p>
           </div>
-         
         </section>
+
+        <app-arrow-matches />
       }
     </div>
   </div>

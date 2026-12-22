@@ -1,18 +1,18 @@
 :host {
   display: block;
-  --ui-primary: #285d53;
-  --ui-primary-ring: #285d5333;
-  --ui-text: #202b3c;
-  --ui-muted: #6b7686;
-  --ui-border: #d5dce3;
-  --ui-error: #c0392b;
-  --ui-bg: #fff;
-  --ui-radius: 10px;
+  --ui-primary: var(--brand-ink);
+  --ui-primary-ring: #8dbb2470;
+  --ui-text: var(--ink);
+  --ui-muted: var(--muted);
+  --ui-border: var(--line-strong);
+  --ui-error: var(--danger);
+  --ui-bg: var(--surface);
+  --ui-radius: 11px;
 }
 
 .ui-field { display: flex; flex-direction: column; gap: 6px; color: var(--ui-text); }
 
-.ui-label { font-size: 13px; font-weight: 600; }
+.ui-label { font-size: 13px; font-weight: 650; }
 .ui-required { margin-left: 2px; color: var(--ui-error); }
 
 .ui-control {
@@ -23,16 +23,16 @@
   background: var(--ui-bg);
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius);
-  transition: border-color .15s, box-shadow .15s;
+  transition: border-color var(--transition), box-shadow var(--transition), background-color var(--transition);
 
-  &:hover { border-color: #b3bec9; }
-  &:focus-within { border-color: var(--ui-primary); box-shadow: 0 0 0 3px var(--ui-primary-ring); }
+  &:hover { border-color: #aeb9a8; }
+  &:focus-within { border-color: var(--focus); box-shadow: 0 0 0 3px var(--ui-primary-ring); }
 }
 
 .ui-native {
   flex: 1;
   min-width: 0;
-  height: 44px;
+  height: 46px;
   padding: 0;
   color: inherit;
   background: transparent;
@@ -40,7 +40,7 @@
   outline: 0;
   font-size: 15px;
 
-  &::placeholder { color: #9aa5b1; }
+  &::placeholder { color: var(--subtle); }
   &:read-only { cursor: default; }
 }
 
@@ -60,18 +60,18 @@
   cursor: pointer;
 
   &:hover { color: var(--ui-primary); }
-  &:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 1px; }
+  &:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 }
 
 .ui-message { margin: 0; font-size: 12.5px; line-height: 1.4; }
 .ui-hint { color: var(--ui-muted); }
 .ui-error { color: var(--ui-error); }
 
-.has-error .ui-control { border-color: var(--ui-error); &:focus-within { box-shadow: 0 0 0 3px #c0392b26; } }
+.has-error .ui-control { border-color: var(--ui-error); &:focus-within { box-shadow: 0 0 0 3px #b4231825; } }
 
 .is-disabled {
   opacity: .6;
-  .ui-control { background: #f0f3f5; cursor: not-allowed; }
+  .ui-control { background: #f0f2ed; cursor: not-allowed; }
   .ui-native { cursor: not-allowed; }
 }
 

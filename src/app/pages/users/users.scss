@@ -1,10 +1,2 @@
-:host { display: flex; flex-direction: column; height: 100%; color: #202b3c; }
-
-.users { display: flex; flex: 1; flex-direction: column; }
-
-.panel { flex: 1; padding: 28px; background: #fff; border: 1px solid #e8ecea; border-radius: 16px; box-shadow: 0 12px 40px #22313d12; }
-.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; h1 { margin: 0; font-size: 24px; } }
-
-.form { display: flex; flex-direction: column; gap: 18px; }
-
-@media (max-width: 640px) { .panel { padding: 14px; } .head h1 { font-size: 20px; } }
+:host { display: flex; flex: 1; min-width: 0; flex-direction: column; color: var(--ink); }
+.users { display: flex; flex: 1; min-width: 0; flex-direction: column; }

@@ -1,6 +1,6 @@
 <main class="page">
   <section class="card" aria-labelledby="login-title">
-    <aside class="brand"><div class="logo"><span class="mark" aria-hidden="true">P</span> PABLO ELENA</div>
+    <aside class="brand"><div class="logo"><img class="brand-mark" src="/arrow-logo.png" alt="" aria-hidden="true" /><span>ARROW</span></div>
       <div class="brand-copy"><p class="eyebrow">PLATAFORMA DE GESTIÓN</p><h2>Gestiona tu organización con claridad y control.</h2><p>Accede a tus herramientas de administración desde un único entorno seguro.</p></div>
       <ul class="features">
         <li><span aria-hidden="true">✓</span> Administración de usuarios y roles</li>
@@ -9,18 +9,18 @@
       </ul>
       <small>© 2026 Pablo Elena · Todos los derechos reservados</small>
     </aside>
-    <div class="content"><div class="mobile-logo"><span class="mark" aria-hidden="true">P</span> PABLO ELENA</div>
+    <div class="content"><div class="mobile-logo"><img class="brand-mark" src="/arrow-logo.png" alt="" aria-hidden="true" /><span>ARROW</span></div>
       <p class="kicker">ÁREA PRIVADA</p><h1 id="login-title">Inicia sesión</h1><p class="subtitle">Introduce tus credenciales para acceder al panel de control.</p>
       <form [formGroup]="loginForm" (ngSubmit)="submit()" novalidate>
         <ui-input label="Usuario" formControlName="username" autocomplete="username" placeholder="Tu nombre de usuario" [required]="true"
-          [errorMessages]="{ required: 'Escribe tu nombre de usuario.' }"><span uiPrefix aria-hidden="true">♙</span></ui-input>
+          [errorMessages]="{ required: 'Escribe tu nombre de usuario.' }"><span uiPrefix aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3.5" /><path d="M5 20a7 7 0 0 1 14 0" stroke-linecap="round" /></svg></span></ui-input>
         <ui-input label="Contraseña" type="password" formControlName="password" autocomplete="current-password" placeholder="Tu contraseña" [required]="true"
-          [errorMessages]="{ required: 'Escribe tu contraseña.' }"><span uiPrefix aria-hidden="true">▣</span></ui-input>
+        [errorMessages]="{ required: 'Escribe tu contraseña.' }"><span uiPrefix aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 1 1 8 0v3" stroke-linecap="round" /></svg></span></ui-input>
         <ui-button type="submit" size="lg" [fullWidth]="true" [loading]="loading()">Iniciar sesión <span aria-hidden="true">→</span></ui-button>
         @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
       </form>
-      <a class="demo-link" routerLink="/ui-demo"><span aria-hidden="true">✦</span> Ver biblioteca de componentes UI</a>
-      <footer><span>© 2026 Pablo Elena</span><span>▣ &nbsp;Acceso seguro</span></footer>
+      <a class="demo-link" routerLink="/ui-demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 3 1.5 6.5L20 12l-6.5 1.5L12 20l-1.5-6.5L4 12l6.5-2.5L12 3Z" stroke-linejoin="round" /></svg> Ver biblioteca de componentes UI</a>
+      <footer><span>© 2026 Pablo Elena</span><span>Conexión protegida</span></footer>
     </div>
   </section>
 </main>
