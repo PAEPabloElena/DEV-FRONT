@@ -34,7 +34,7 @@
           [required]="true"
           formControlName="jornada"
         />
-        <button class="submit" type="submit" [disabled]="loadingClasificacion()">
+        <button class="submit" type="submit" [disabled]="loadingClasificacion() || filters.invalid">
           {{ loadingClasificacion() ? 'Cargando…' : 'Consultar clasificación' }}
         </button>
       </form>

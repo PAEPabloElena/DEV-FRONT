@@ -38,6 +38,9 @@ export class UiSelect implements ControlValueAccessor {
   protected readonly currentIndex = computed(() =>
     this.options().findIndex((option) => option.value === this.pendingValue()),
   );
+  protected isOptionSelected(option: UiSelectOption): boolean {
+    return option.value === this.pendingValue();
+  }
   private onChange: (value: unknown) => void = () => {};
   private onTouched: () => void = () => {};
 

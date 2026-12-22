@@ -1,4 +1,4 @@
-import { Component, afterNextRender, computed, inject, signal } from '@angular/core';
+import { Component, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FiltrosResultados, ResultadoPartido, ResultadosService, TemporadaResumen } from '../../services/resultados.service';
 import { UiSelect, UiSelectOption, UiTable, UiTableColumn, UiToastService } from '../../shared/components';
@@ -12,6 +12,7 @@ import { UiSelect, UiSelectOption, UiTable, UiTableColumn, UiToastService } from
 export class Resultados {
   private readonly resultadosService = inject(ResultadosService);
   private readonly toast = inject(UiToastService);
+  private readonly injector = inject(Injector);
 
   protected readonly temporadas = signal<TemporadaResumen[]>([]);
   protected readonly resultados = signal<ResultadoPartido[]>([]);
@@ -84,7 +85,7 @@ export class Resultados {
           this.toast.info('No hay temporadas disponibles.');
           return;
         }
-        this.selectFirstFilters();
+        afterNextRender(() => this.selectFirstFilters(), { injector: this.injector });
       },
       error: () => {
         this.seasonsLoading.set(false);
@@ -136,24 +137,20 @@ export class Resultados {
   }
 
   private selectFirstFilters(): void {
-    const temporada = this.temporadaOptions()[0]?.value;
-    if (!temporada) return;
-    this.form.controls.temporada.setValue(temporada);
-    this.onTemporadaChange(temporada);
+    const first = this.temporadas()[0];
+    if (!first || !Number.isSafeInteger(first.totalJornadas) || first.totalJornadas < 1) return;
 
-    const competicion = this.competicionOptions()[0]?.value;
-    if (!competicion) return;
-    this.form.controls.competicion.setValue(competicion);
-    this.onCompeticionChange(competicion);
-
-    const grupo = this.grupoOptions()[0]?.value;
-    if (!grupo) return;
-    this.form.controls.grupo.setValue(grupo);
-    this.onGrupoChange(grupo);
-
-    const jornada = this.jornadaOptions()[0]?.value;
-    if (!jornada) return;
-    this.form.controls.jornada.setValue(jornada);
+    const temporada = first.temporada;
+    const competicion = first.competicion;
+    const grupo = String(first.grupo);
+    const jornada = '1';
+    this.temporadaSeleccionada.set(temporada);
+    this.competicionSeleccionada.set(competicion);
+    this.grupoSeleccionado.set(grupo);
+    this.form.controls.competicion.enable();
+    this.form.controls.grupo.enable();
+    this.form.controls.jornada.enable();
+    this.form.setValue({ temporada, competicion, grupo, jornada });
     this.loadResultados();
   }
 
@@ -165,11 +162,19 @@ export class Resultados {
     }
 
     const value = this.form.getRawValue();
+    const temporada = value.temporada?.trim();
+    const competicion = value.competicion?.trim();
+    const grupo = Number(value.grupo);
+    const jornada = Number(value.jornada);
+    if (!temporada || !competicion || !Number.isSafeInteger(grupo) || !Number.isSafeInteger(jornada)) {
+      this.toast.error('Selecciona una opción válida en todos los filtros.');
+      return;
+    }
     const filtros: FiltrosResultados = {
-      temporada: value.temporada!,
-      competicion: value.competicion!,
-      grupo: Number(value.grupo),
-      jornada: Number(value.jornada),
+      temporada,
+      competicion,
+      grupo,
+      jornada,
     };
     this.resultsLoading.set(true);
     this.hasSearched.set(true);

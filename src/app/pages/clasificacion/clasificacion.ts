@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, afterNextRender, computed, inject, signal } from '@angular/core';
+import { Component, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, FormRecord, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import {
@@ -36,6 +36,7 @@ export class Clasificacion {
   private readonly clasificacionService = inject(ClasificacionService);
   private readonly auth = inject(AuthService);
   private readonly toast = inject(UiToastService);
+  private readonly injector = inject(Injector);
 
   protected readonly metadatos = signal<ClasificacionMetadato[]>([]);
   protected readonly clasificacion = signal<ClasificacionRegistro[]>([]);
@@ -107,7 +108,7 @@ export class Clasificacion {
           this.toast.info('No hay datos de clasificación disponibles.');
           return;
         }
-        this.selectFirstFilters();
+        afterNextRender(() => this.selectFirstFilters(), { injector: this.injector });
       },
       error: (error: HttpErrorResponse) => {
         this.loadingMetadatos.set(false);
@@ -142,19 +143,17 @@ export class Clasificacion {
   }
 
   private selectFirstFilters(): void {
-    const competicion = this.competicionOptions()[0]?.value;
-    if (!competicion) return;
-    this.filters.controls.competicion.setValue(competicion);
-    this.onCompeticionChange(competicion);
+    const first = this.metadatos()[0];
+    if (!first) return;
 
-    const grupo = this.grupoOptions()[0]?.value;
-    if (!grupo) return;
-    this.filters.controls.grupo.setValue(grupo);
-    this.onGrupoChange(grupo);
-
-    const jornada = this.jornadaOptions()[0]?.value;
-    if (!jornada) return;
-    this.filters.controls.jornada.setValue(jornada);
+    const competicion = first.codigoCompeticion;
+    const grupo = first.codigoGrupo;
+    const jornada = String(first.jornada);
+    this.selectedCompeticion.set(competicion);
+    this.selectedGrupo.set(grupo);
+    this.filters.controls.grupo.enable();
+    this.filters.controls.jornada.enable();
+    this.filters.setValue({ competicion, grupo, jornada });
     this.loadClasificacion();
   }
 
@@ -165,10 +164,17 @@ export class Clasificacion {
       return;
     }
     const value = this.filters.getRawValue();
+    const codigoCompeticion = value.competicion?.trim();
+    const codigoGrupo = value.grupo?.trim();
+    const jornada = Number(value.jornada);
+    if (!codigoCompeticion || !codigoGrupo || !Number.isSafeInteger(jornada)) {
+      this.toast.error('Selecciona una opción válida en todos los filtros.');
+      return;
+    }
     const filtros: FiltrosClasificacion = {
-      codigoCompeticion: value.competicion!,
-      codigoGrupo: value.grupo!,
-      jornada: Number(value.jornada),
+      codigoCompeticion,
+      codigoGrupo,
+      jornada,
     };
     this.loadingClasificacion.set(true);
     this.hasSearched.set(true);

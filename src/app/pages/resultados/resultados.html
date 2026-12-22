@@ -42,7 +42,7 @@
           [required]="true"
           formControlName="jornada"
         />
-        <button class="submit" type="submit" [disabled]="resultsLoading()">
+        <button class="submit" type="submit" [disabled]="resultsLoading() || form.invalid">
           {{ resultsLoading() ? 'Cargando…' : 'Consultar resultados' }}
         </button>
       </form>
