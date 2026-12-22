@@ -12,14 +12,32 @@ export class MenuService {
 
   /** GET /api/Menu (pasa por el proxy de desarrollo). */
   getMenu(): Observable<MenuItem[]> {
-    return this.http.get<RawMenuItem[]>('/api/Menu').pipe(map((items) => (items ?? []).map(toMenuItem)));
+    return this.http.get<RawMenuItem[]>('/api/Menu').pipe(
+      map((items) => (items ?? []).filter(isVisible).map(toMenuItem)),
+    );
   }
   /** GET /api/Menu/{menuId}/submenu */
   getSubmenu(menuId: string | number): Observable<MenuItem[]> {
     return this.http
       .get<RawMenuItem[]>(`/api/Menu/${encodeURIComponent(String(menuId))}/submenu`)
-      .pipe(map((items) => (items ?? []).map(toMenuItem)));
+      .pipe(map((items) => (items ?? []).filter(isVisible).map(toMenuItem)));
   }
+}
+
+function isVisible(raw: RawMenuItem): boolean {
+  const entry = Object.entries(raw).find(([key]) => key.trim().toLocaleLowerCase() === 'visible');
+  if (!entry || entry[1] == null) return true;
+
+  const value = entry[1];
+  if (typeof value === 'boolean') return value;
+  if (typeof value === 'number') return !Number.isFinite(value) || value !== 0;
+  if (typeof value === 'string') {
+    const normalized = value.trim().toLocaleLowerCase();
+    if (normalized === 'false') return false;
+    const numeric = Number(normalized);
+    return !normalized || !Number.isFinite(numeric) || numeric !== 0;
+  }
+  return true;
 }
 
 // Tolera nombres de campo habituales hasta conocer el contrato real de la API.

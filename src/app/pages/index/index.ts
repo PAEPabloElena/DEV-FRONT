@@ -38,7 +38,19 @@ export class Index {
     this.menuLoading.set(true);
     this.menuError.set(false);
     this.menuService.getMenu().subscribe({
-      next: (items) => { this.menu.set(items); this.menuLoading.set(false); },
+      next: (items) => {
+        this.menu.set(items);
+        const selected = this.selected();
+        if (selected && !items.some((item) => String(item.id) === String(selected.id))) {
+          this.submenuRequest?.unsubscribe();
+          this.submenuRequest = undefined;
+          this.selected.set(null);
+          this.submenu.set([]);
+          this.submenuLoading.set(false);
+          this.submenuError.set(false);
+        }
+        this.menuLoading.set(false);
+      },
       error: () => { this.menuError.set(true); this.menuLoading.set(false); },
     });
   }
