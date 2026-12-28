@@ -25,6 +25,12 @@ jobs:
         with:
           submodules: true
           lfs: false
+       - name: Verificar salida Angular
+        run: |
+          npm ci
+          npm run build
+          echo "Archivos generados:"
+          find dist -maxdepth 4 -type f -name "index*.html" -print
       - name: Verify Azure Token
         env:
           DEPLOY_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_ICY_FIELD_06E73660F }}
