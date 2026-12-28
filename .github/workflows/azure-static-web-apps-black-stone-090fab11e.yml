@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - DEV-FRONT
+
   pull_request:
     types: [opened, synchronize, reopened, closed]
     branches:
@@ -14,32 +15,49 @@ jobs:
     if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
     runs-on: ubuntu-latest
     name: Build and Deploy Job
+
+    permissions:
+      contents: read
+
     steps:
-      - uses: actions/checkout@v3
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          submodules: true
-          lfs: false
-      - name: Build And Deploy
-        id: builddeploy
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Build Angular
+        run: |
+          npm ci
+          npm run build
+
+          cp dist/mi-aplicacion-front/browser/index.csr.html dist/mi-aplicacion-front/browser/index.html
+
+          echo "Verificando archivos:"
+          ls -la dist/mi-aplicacion-front/browser/
+          test -f dist/mi-aplicacion-front/browser/index.html
+
+      - name: Deploy to Azure
         uses: Azure/static-web-apps-deploy@v1
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_BLACK_STONE_090FAB11E }}
-          repo_token: ${{ secrets.GITHUB_TOKEN }} # Used for Github integrations (i.e. PR comments)
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
           action: "upload"
-          ###### Repository/Build Configurations - These values can be configured to match your app requirements. ######
-          # For more information regarding Static Web App workflow configurations, please visit: https://aka.ms/swaworkflowconfig
-          app_location: "/" # App source code path
-          api_location: "" # Api source code path - optional
-          output_location: "angular.json#$.projects[*].architect.build.options.outputPath" # Built app content directory - optional
-          ###### End of Repository/Build Configurations ######
+          app_location: "dist/mi-aplicacion-front/browser"
+          api_location: ""
+          output_location: ""
+          skip_app_build: true
 
   close_pull_request_job:
     if: github.event_name == 'pull_request' && github.event.action == 'closed'
     runs-on: ubuntu-latest
     name: Close Pull Request Job
+
     steps:
       - name: Close Pull Request
-        id: closepullrequest
         uses: Azure/static-web-apps-deploy@v1
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_BLACK_STONE_090FAB11E }}
