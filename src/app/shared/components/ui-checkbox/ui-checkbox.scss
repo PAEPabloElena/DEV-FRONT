@@ -1,35 +1,112 @@
-:host { display: block; --ui-primary: var(--brand-ink); --ui-error: var(--danger); --ui-muted: var(--muted); }
+:host {
+  display: block;
+  --ui-primary: var(--primary);
+  --ui-error: var(--danger);
+  --ui-muted: var(--muted);
+}
 
-.ui-field { display: flex; flex-direction: column; gap: 4px; color: var(--ink); }
+.ui-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--ink);
+}
 
-.ui-check { display: inline-flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 14.5px; line-height: 20px; }
+.ui-check {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 14.5px;
+  line-height: 20px;
+}
 
 input {
-  position: absolute; width: 1px; height: 1px; opacity: 0; margin: 0;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  margin: 0;
 }
 
 .ui-box {
-  flex: none; position: relative; width: 20px; height: 20px; background: #fff;
-  border: 1.5px solid var(--line-strong); border-radius: 6px; transition: background-color var(--transition), border-color var(--transition), box-shadow var(--transition);
+  flex: none;
+  position: relative;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 4px;
+  transition:
+    background-color var(--transition),
+    border-color var(--transition),
+    box-shadow var(--transition);
 
   &::after {
-    content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px;
-    border: solid var(--brand-ink); border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); transition: transform var(--transition);
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 2px;
+    width: 5px;
+    height: 10px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg) scale(0);
+    transition: transform var(--transition);
   }
 }
 
-.ui-check:hover .ui-box { border-color: var(--ui-primary); }
-input:checked + .ui-box, input:indeterminate + .ui-box { background: var(--brand-lime); border-color: var(--brand-lime); }
-input:checked + .ui-box::after { transform: rotate(45deg) scale(1); }
-input:indeterminate + .ui-box::after { left: 4px; top: 8px; width: 10px; height: 0; border-width: 0 0 2px; transform: none; }
-input:focus-visible + .ui-box { box-shadow: 0 0 0 3px #8dbb2470; }
+.ui-check:hover .ui-box {
+  border-color: var(--ui-primary);
+}
+input:checked + .ui-box,
+input:indeterminate + .ui-box {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+input:checked + .ui-box::after {
+  transform: rotate(45deg) scale(1);
+}
+input:indeterminate + .ui-box::after {
+  left: 4px;
+  top: 8px;
+  width: 10px;
+  height: 0;
+  border-width: 0 0 2px;
+  transform: none;
+}
+input:focus-visible + .ui-box {
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
 
-.ui-required { margin-left: 2px; color: var(--ui-error); }
-.ui-message { margin: 0 0 0 30px; font-size: 12.5px; }
-.ui-hint { color: var(--ui-muted); }
-.ui-error { color: var(--ui-error); }
-.has-error .ui-box { border-color: var(--ui-error); }
+.ui-required {
+  margin-left: 2px;
+  color: var(--ui-error);
+}
+.ui-message {
+  margin: 0 0 0 30px;
+  font-size: 12.5px;
+}
+.ui-hint {
+  color: var(--ui-muted);
+}
+.ui-error {
+  color: var(--ui-error);
+}
+.has-error .ui-box {
+  border-color: var(--ui-error);
+}
 
-.is-disabled { opacity: .6; .ui-check { cursor: not-allowed; } }
+.is-disabled {
+  opacity: 0.6;
+  .ui-check {
+    cursor: not-allowed;
+  }
+}
 
-@media (prefers-reduced-motion: reduce) { .ui-box, .ui-box::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-box,
+  .ui-box::after {
+    transition: none;
+  }
+}

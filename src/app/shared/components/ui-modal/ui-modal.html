@@ -1,5 +1,10 @@
 @if (open()) {
-  <div class="ui-backdrop" (mousedown)="onBackdrop($event)">
+  <div
+    class="ui-backdrop"
+    animate.enter="ui-backdrop-enter"
+    animate.leave="ui-backdrop-leave"
+    (mousedown)="onBackdrop($event)"
+  >
     <div
       #dialog
       class="ui-dialog"
@@ -11,7 +16,9 @@
       (keydown)="onKeydown($event)"
     >
       <header class="ui-header">
-        @if (title()) { <h2 class="ui-title" [id]="titleId">{{ title() }}</h2> }
+        @if (title()) {
+          <h2 class="ui-title" [id]="titleId">{{ title() }}</h2>
+        }
         @if (showCloseButton()) {
           <button type="button" class="ui-close" aria-label="Cerrar" (click)="close()">✕</button>
         }

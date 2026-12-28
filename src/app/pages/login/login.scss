@@ -1,23 +1,29 @@
-:host { display: block; min-height: 100vh; color: var(--ink); }
+:host {
+  display: block;
+  min-height: 100vh;
+  color: var(--ink);
+}
 
 .page {
+  width: 100%;
+  min-width: 0;
   min-height: 100vh;
   display: grid;
   place-items: center;
   padding: clamp(16px, 4vw, 48px);
   background:
-    radial-gradient(ellipse at 82% 10%, #d8ef9b55, transparent 34%),
-    radial-gradient(ellipse at 10% 90%, #dbe8d255, transparent 30%),
-    #f2f5ee;
+    radial-gradient(ellipse at 82% 10%, #c8f23a24, transparent 34%),
+    radial-gradient(ellipse at 10% 90%, #e8edf255, transparent 30%), var(--app-bg);
 }
 .card {
   width: min(100%, 1080px);
+  min-width: 0;
   min-height: min(690px, calc(100dvh - 64px));
   display: grid;
   grid-template-columns: 1fr 1.03fr;
   overflow: hidden;
-  border: 1px solid #e1e7de;
-  border-radius: 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
   background: var(--surface);
   box-shadow: var(--shadow-raised);
 }
@@ -29,8 +35,8 @@
   overflow: hidden;
   color: #f7faf4;
   background:
-    radial-gradient(circle at 100% 0, #c8f23a29, transparent 44%),
-    linear-gradient(150deg, #0d120e, #18251a 62%, #23351d);
+    radial-gradient(circle at 100% 0, #c8f23a24, transparent 44%),
+    linear-gradient(150deg, #10170e, #18251a 62%, #23351d);
 }
 .brand::after {
   position: absolute;
@@ -40,48 +46,218 @@
   height: 340px;
   border: 1px solid #c8f23a35;
   border-radius: 50%;
-  box-shadow: 0 0 0 44px #c8f23a0d, 0 0 0 90px #c8f23a08;
+  box-shadow:
+    0 0 0 44px #c8f23a0d,
+    0 0 0 90px #c8f23a08;
   content: '';
   pointer-events: none;
 }
-.logo, .mobile-logo { display: flex; align-items: center; gap: 14px; font-size: 15px; font-weight: 800; letter-spacing: .2em; }
-.brand-mark { width: 48px; height: 48px; flex: none; object-fit: cover; border: 1px solid #ffffff36; border-radius: 14px; box-shadow: 0 6px 20px #0005; }
-.brand-copy { z-index: 1; margin-top: clamp(64px, 10vh, 108px); }
-.eyebrow, .kicker { font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
-.eyebrow { color: var(--brand-lime); }
-.brand-copy h2 { margin: 18px 0 14px; font-size: clamp(30px, 3.2vw, 42px); line-height: 1.12; letter-spacing: -.04em; }
-.brand-copy p:last-child { max-width: 340px; color: #d3dbd1; font-size: 15px; line-height: 1.75; }
-.features { z-index: 1; display: flex; flex-direction: column; gap: 15px; margin: 30px 0 0; padding: 0; color: #e2e8dd; font-size: 14px; list-style: none; }
-.features li { display: flex; align-items: center; gap: 12px; }
-.features span { display: grid; width: 23px; height: 23px; flex: none; place-items: center; border-radius: 8px; color: var(--brand-ink); background: var(--brand-lime); font-size: 12px; font-weight: 900; }
-.brand small { z-index: 1; margin-top: auto; padding-top: 32px; color: #aab6a7; font-size: 11px; }
-.content { display: flex; flex-direction: column; justify-content: center; padding: clamp(32px, 6vw, 76px); }
-.mobile-logo { display: none; color: var(--ink); }
-.kicker { margin: 0 0 10px; color: #637b2e; }
-h1 { margin: 0; color: var(--ink); font-size: clamp(29px, 3vw, 36px); letter-spacing: -.04em; }
-.subtitle { margin: 12px 0 30px; color: var(--muted); font-size: 15px; line-height: 1.65; }
-.content form { display: flex; flex-direction: column; gap: 18px; }
-.content ui-input { margin: 0; }
-.content form svg, .demo-link svg { display: block; width: 18px; height: 18px; flex: none; }
-.notice { padding: 12px 14px; border: 1px solid #ead9ac; border-radius: 12px; color: #76551e; background: #fff9e8; font-size: 13px; line-height: 1.5; }
-.demo-link { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; margin-top: 22px; padding: 7px 10px; border-radius: 9px; color: #475b24; font-size: 13px; font-weight: 650; text-decoration: none; }
-.demo-link:hover { background: #f0f5e8; text-decoration: underline; }
-footer { display: flex; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 44px; color: var(--subtle); font-size: 11px; }
+.logo,
+.mobile-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+.brand-mark {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  object-fit: cover;
+  border: 1px solid #ffffff36;
+  border-radius: var(--radius-md);
+  box-shadow: 0 2px 8px #00000024;
+}
+.brand-copy {
+  z-index: 1;
+  margin-top: clamp(64px, 10vh, 108px);
+}
+.eyebrow,
+.kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.eyebrow {
+  color: var(--brand-lime);
+}
+.brand-copy h2 {
+  margin: 18px 0 14px;
+  font-size: clamp(30px, 3.2vw, 40px);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.brand-copy p:last-child {
+  max-width: 340px;
+  color: #e2eaf0;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.features {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin: 30px 0 0;
+  padding: 0;
+  color: #e2e8dd;
+  font-size: 14px;
+  list-style: none;
+}
+.features li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.features span {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  color: var(--brand-ink);
+  background: var(--brand-lime);
+  font-size: 12px;
+  font-weight: 700;
+}
+.brand small {
+  z-index: 1;
+  margin-top: auto;
+  padding-top: 32px;
+  color: #c3d0da;
+  font-size: 11px;
+}
+.content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(32px, 6vw, 76px);
+}
+.mobile-logo {
+  display: none;
+  color: var(--ink);
+}
+.kicker {
+  margin: 0 0 10px;
+  color: #536d23;
+}
+h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(29px, 3vw, 36px);
+  letter-spacing: -0.03em;
+}
+.subtitle {
+  margin: 12px 0 30px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+.content form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.content ui-input {
+  margin: 0;
+}
+.content form svg,
+.demo-link svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.notice {
+  padding: 12px 14px;
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-md);
+  color: var(--warning-foreground);
+  background: var(--warning-bg);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.demo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  margin-top: 22px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.demo-link:hover {
+  background: #f3f8fc;
+  text-decoration: underline;
+}
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 44px;
+  color: var(--subtle);
+  font-size: 11px;
+}
 
 @media (max-width: 760px) {
-  .page { padding: 18px 14px; }
-  .card { width: min(100%, 500px); min-height: min(700px, calc(100dvh - 36px)); grid-template-columns: 1fr; border-radius: 22px; }
-  .brand { display: none; }
-  .content { padding: 28px clamp(24px, 8vw, 48px); }
-  .mobile-logo { display: flex; margin-bottom: 42px; }
-  .mobile-logo .brand-mark { width: 42px; height: 42px; }
-  footer { padding-top: 34px; }
+  .page {
+    padding: 18px 14px;
+  }
+  .card {
+    width: min(100%, 500px);
+    min-height: min(700px, calc(100dvh - 36px));
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: var(--radius-lg);
+  }
+  .brand {
+    display: none;
+  }
+  .content {
+    padding: 28px clamp(24px, 8vw, 48px);
+  }
+  .mobile-logo {
+    display: flex;
+    margin-bottom: 42px;
+  }
+  .mobile-logo .brand-mark {
+    width: 40px;
+    height: 40px;
+  }
+  footer {
+    padding-top: 34px;
+  }
 }
 @media (max-width: 390px) {
-  .page { padding: 10px; }
-  .card { min-height: calc(100dvh - 20px); }
-  .content { padding: 22px; }
-  .mobile-logo { margin-bottom: 32px; }
-  .subtitle { margin-bottom: 24px; }
-  footer { font-size: 10px; }
+  .page {
+    padding: 10px;
+  }
+  .card {
+    min-height: calc(100dvh - 20px);
+  }
+  .content {
+    padding: 22px;
+  }
+  .mobile-logo {
+    margin-bottom: 32px;
+  }
+  .subtitle {
+    margin-bottom: 24px;
+  }
+  footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding-top: 24px;
+    font-size: 10px;
+  }
 }

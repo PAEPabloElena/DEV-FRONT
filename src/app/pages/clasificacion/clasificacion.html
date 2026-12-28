@@ -1,4 +1,4 @@
-<main class="clasificacion">
+<main class="clasificacion" animate.enter="page-enter">
   <section class="panel" aria-labelledby="clasificacion-title">
     <div class="head">
       <div>
@@ -55,14 +55,12 @@
   </section>
 
   <ui-modal [(open)]="editOpen" title="Editar clasificación" size="lg">
-    <p class="edit-help">Puedes corregir los campos y guardar los cambios. El identificador no se puede modificar.</p>
+    <p class="edit-help">
+      Puedes corregir los campos y guardar los cambios. El identificador no se puede modificar.
+    </p>
     <form class="edit-form" [formGroup]="editForm" (ngSubmit)="saveChanges()" novalidate>
       @for (field of editFields(); track field.key) {
-        <ui-input
-          [label]="field.label"
-          [type]="field.type"
-          [formControlName]="field.key"
-        />
+        <ui-input [label]="field.label" [type]="field.type" [formControlName]="field.key" />
       }
     </form>
     <ng-container uiModalFooter>

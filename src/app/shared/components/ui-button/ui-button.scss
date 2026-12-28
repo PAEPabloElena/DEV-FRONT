@@ -1,31 +1,127 @@
-:host { display: inline-block; --ui-primary: var(--brand-ink); --ui-danger: var(--danger); }
-:host(.ui-block) { display: block; .ui-btn { width: 100%; } }
-:host(.ui-inactive) { cursor: not-allowed; }
+:host {
+  display: inline-block;
+  --ui-primary: var(--primary);
+  --ui-danger: var(--danger);
+}
+:host(.ui-block) {
+  display: block;
+  .ui-btn {
+    width: 100%;
+  }
+}
+:host(.ui-inactive) {
+  cursor: not-allowed;
+}
 
 .ui-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  border: 1px solid transparent; border-radius: 11px; font-weight: 700; cursor: pointer;
-  transition: background-color var(--transition), border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--transition),
+    border-color var(--transition),
+    box-shadow var(--transition),
+    transform var(--transition);
 
-  &:active:not(:disabled) { transform: translateY(1px); }
-  &:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-  &:disabled { color: #788078; background: #e8ebe6; border-color: #e8ebe6; box-shadow: none; cursor: not-allowed; }
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  &:disabled {
+    color: #788078;
+    background: #e8ebe6;
+    border-color: #e8ebe6;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
 }
 
-.s-sm { height: 34px; padding: 0 12px; font-size: 12.5px; border-radius: 9px; }
-.s-md { height: 42px; padding: 0 17px; font-size: 14px; }
-.s-lg { height: 48px; padding: 0 22px; font-size: 15px; }
+.s-sm {
+  height: 32px;
+  padding: 0 11px;
+  font-size: 12px;
+}
+.s-md {
+  height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+.s-lg {
+  height: 48px;
+  padding: 0 20px;
+  font-size: 15px;
+}
 
-.v-primary { color: var(--brand-ink); background: var(--brand-lime); box-shadow: 0 4px 12px #9dc82432; &:hover:not(:disabled) { background: var(--brand-lime-hover); box-shadow: 0 6px 18px #9dc82440; } }
-.v-secondary { color: var(--ink); background: var(--surface-muted); &:hover:not(:disabled) { background: #e3e9dc; } }
-.v-outline { color: var(--ink); background: #fff; border-color: var(--line-strong); &:hover:not(:disabled) { background: var(--surface-soft); border-color: #aeb9a8; } }
-.v-ghost { color: #43513e; background: transparent; &:hover:not(:disabled) { background: var(--surface-soft); } }
-.v-danger { color: #fff; background: var(--danger); &:hover:not(:disabled) { background: #921f16; } &:focus-visible { outline-color: var(--danger); } }
+.v-primary {
+  color: var(--action-primary-foreground);
+  background: var(--action-primary);
+  &:hover:not(:disabled) {
+    background: var(--action-primary-hover);
+  }
+  &:active:not(:disabled) {
+    background: var(--action-primary-pressed);
+  }
+}
+.v-secondary {
+  color: var(--ink);
+  background: var(--surface-muted);
+  &:hover:not(:disabled) {
+    background: #e8e6e4;
+  }
+}
+.v-outline {
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--line-strong);
+  &:hover:not(:disabled) {
+    background: var(--surface-soft);
+    border-color: #a19f9d;
+  }
+}
+.v-ghost {
+  color: var(--primary);
+  background: transparent;
+  &:hover:not(:disabled) {
+    background: #f3f8fc;
+  }
+}
+.v-danger {
+  color: #fff;
+  background: var(--danger);
+  &:hover:not(:disabled) {
+    background: #a4262c;
+  }
+}
 
 .ui-spinner {
-  width: 1em; height: 1em; border: 2px solid currentColor; border-right-color: transparent;
-  border-radius: 50%; animation: ui-spin .7s linear infinite;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ui-spin 0.7s linear infinite;
 }
-@keyframes ui-spin { to { transform: rotate(360deg); } }
+@keyframes ui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
-@media (prefers-reduced-motion: reduce) { .ui-btn { transition: none; } .ui-spinner { animation-duration: 2s; } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-btn {
+    transition: none;
+  }
+  .ui-spinner {
+    animation: none;
+    opacity: 0.7;
+  }
+}

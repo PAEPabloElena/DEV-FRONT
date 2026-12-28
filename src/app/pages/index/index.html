@@ -1,8 +1,12 @@
-<main class="home">
+<main class="home" animate.enter="page-enter">
   <header class="bar">
-    <div class="logo"><img class="brand-mark" src="/arrow-logo.png" alt="" aria-hidden="true" /><span>ARROW</span></div>
+    <div class="logo">
+      <img class="brand-mark" src="/arrow-logo.png" alt="" aria-hidden="true" /><span>ARROW</span>
+    </div>
     <div class="user">
-      <span>Hola, <strong>{{ auth.user() }}</strong></span>
+      <span
+        >Hola, <strong>{{ auth.user() }}</strong></span
+      >
       <ui-button size="sm" variant="outline" (clicked)="logout()">Cerrar sesión</ui-button>
     </div>
   </header>
@@ -15,22 +19,48 @@
       <ui-button size="sm" variant="outline" (clicked)="loadMenu()">Reintentar</ui-button>
     } @else {
       @for (item of menu(); track item.id) {
-        <button type="button" class="menu-item" [class.active]="selected()?.id === item.id"
-          [attr.aria-expanded]="selected()?.id === item.id" (click)="select(item)">{{ item.label }}</button>
+        <button
+          type="button"
+          class="menu-item"
+          animate.enter="menu-item-enter"
+          [class.active]="selected()?.id === item.id"
+          [attr.aria-expanded]="selected()?.id === item.id"
+          (click)="select(item)"
+        >
+          {{ item.label }}
+        </button>
       } @empty {
         <span class="menu-msg">Sin opciones de menú.</span>
       }
     }
   </nav>
 
-  <div class="body" [class.with-side]="selected()" [class.side-collapsed]="selected() && !sideOpen()">
+  <div
+    class="body"
+    [class.with-side]="selected()"
+    [class.side-collapsed]="selected() && !sideOpen()"
+  >
     @if (selected(); as sel) {
-      <nav class="submenu" [class.collapsed]="!sideOpen()" [attr.aria-label]="'Submenú de ' + sel.label">
+      <nav
+        class="submenu"
+        animate.enter="submenu-enter"
+        animate.leave="submenu-leave"
+        [class.collapsed]="!sideOpen()"
+        [attr.aria-label]="'Submenú de ' + sel.label"
+      >
         <div class="submenu-head">
-          @if (sideOpen()) { <h2>{{ sel.label }}</h2> }
-          <button type="button" class="side-toggle" (click)="sideOpen.set(!sideOpen())"
+          @if (sideOpen()) {
+            <h2>{{ sel.label }}</h2>
+          }
+          <button
+            type="button"
+            class="side-toggle"
+            (click)="sideOpen.set(!sideOpen())"
             [attr.aria-label]="sideOpen() ? 'Ocultar menú lateral' : 'Mostrar menú lateral'"
-            [attr.aria-expanded]="sideOpen()">{{ sideOpen() ? '‹' : '›' }}</button>
+            [attr.aria-expanded]="sideOpen()"
+          >
+            {{ sideOpen() ? '‹' : '›' }}
+          </button>
         </div>
         @if (sideOpen()) {
           @if (submenuLoading()) {
@@ -40,7 +70,15 @@
             <ui-button size="sm" variant="outline" (clicked)="retrySubmenu()">Reintentar</ui-button>
           } @else {
             @for (sub of submenu(); track sub.id) {
-              <button type="button" class="submenu-item" [disabled]="!sub.pantalla" (click)="openScreen(sub)">{{ sub.label }}</button>
+              <button
+                type="button"
+                class="submenu-item"
+                animate.enter="submenu-item-enter"
+                [disabled]="!sub.pantalla"
+                (click)="openScreen(sub)"
+              >
+                {{ sub.label }}
+              </button>
             } @empty {
               <span class="menu-msg">Sin opciones.</span>
             }
@@ -57,7 +95,10 @@
           <div class="hero-head">
             <span class="eyebrow">Panel de control</span>
             <h1>Bienvenido, {{ auth.user() }}</h1>
-            <p>Sesión iniciada correctamente. Selecciona una opción del menú o accede directamente a una de las herramientas.</p>
+            <p>
+              Sesión iniciada correctamente. Selecciona una opción del menú o accede directamente a
+              una de las herramientas.
+            </p>
           </div>
         </section>
 
