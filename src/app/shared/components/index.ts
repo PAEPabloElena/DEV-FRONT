@@ -8,7 +8,13 @@ export type { UiSelectOption, UiSelectSize } from './ui-select/ui-select';
 export { UiModal } from './ui-modal/ui-modal';
 export { UiTable } from './ui-table/ui-table';
 export type {
-  UiTableColumn, UiTableAction, UiTableActionEvent, UiSortState, UiSortDirection, UiTableFilterState, UiTablePageState,
+  UiTableColumn,
+  UiTableAction,
+  UiTableActionEvent,
+  UiSortState,
+  UiSortDirection,
+  UiTableFilterState,
+  UiTablePageState,
 } from './ui-table/ui-table';
 export { UiDatepicker } from './ui-datepicker/ui-datepicker';
 export type { UiDatepickerSize } from './ui-datepicker/ui-datepicker';
@@ -18,3 +24,6 @@ export { UiToastContainer } from './ui-toast/ui-toast';
 export type { UiToastPosition } from './ui-toast/ui-toast';
 export { UiToastService } from './ui-toast/ui-toast.service';
 export type { UiToast, UiToastType, UiToastOptions } from './ui-toast/ui-toast.service';
+export { CookieConsent } from './cookie-consent/cookie-consent';
+export { CookieConsentService } from './cookie-consent/cookie-consent.service';
+export type { CookiePreferences } from './cookie-consent/cookie-consent.service';

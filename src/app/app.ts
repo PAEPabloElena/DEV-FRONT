@@ -1,9 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { UiToastContainer } from './shared/components';
+import { CookieConsent, UiToastContainer } from './shared/components';
 
 @Component({
-  imports: [RouterOutlet, UiToastContainer],
+  imports: [RouterOutlet, UiToastContainer, CookieConsent],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',

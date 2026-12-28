@@ -1,6 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
-import { FormControl, FormGroup, FormRecord, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  FormRecord,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import {
   ClasificacionMetadato,
@@ -45,6 +51,8 @@ export class Clasificacion {
   protected readonly loadingMetadatos = signal(true);
   protected readonly loadingClasificacion = signal(false);
   protected readonly hasSearched = signal(false);
+  protected readonly tablePageSize = signal(12);
+  protected readonly tablePageSizeOptions = [5, 10, 12, 25, 50];
   protected readonly saving = signal(false);
   protected readonly editing = signal<ClasificacionRegistro | null>(null);
   protected readonly editOpen = signal(false);
@@ -65,21 +73,37 @@ export class Clasificacion {
   );
   protected readonly grupoOptions = computed(() => {
     const codigoCompeticion = this.selectedCompeticion();
-    return uniqueOptions(this.metadatos()
-      .filter((item) => item.codigoCompeticion === codigoCompeticion)
-      .map((item) => [item.codigoGrupo, item.grupo]));
+    return uniqueOptions(
+      this.metadatos()
+        .filter((item) => item.codigoCompeticion === codigoCompeticion)
+        .map((item) => [item.codigoGrupo, item.grupo]),
+    );
   });
   protected readonly jornadaOptions = computed(() => {
     const codigoCompeticion = this.selectedCompeticion();
     const codigoGrupo = this.selectedGrupo();
-    return uniqueOptions(this.metadatos()
-      .filter((item) => item.codigoCompeticion === codigoCompeticion && item.codigoGrupo === codigoGrupo)
-      .map((item) => [String(item.jornada), `Jornada ${item.jornada} · ${displayDate(item.fechaJornada)}`]));
+    return uniqueOptions(
+      this.metadatos()
+        .filter(
+          (item) =>
+            item.codigoCompeticion === codigoCompeticion && item.codigoGrupo === codigoGrupo,
+        )
+        .map((item) => [
+          String(item.jornada),
+          `Jornada ${item.jornada} · ${displayDate(item.fechaJornada)}`,
+        ]),
+    );
   });
 
   protected readonly columns: UiTableColumn<ClasificacionRegistro>[] = [
     { key: 'posicion', header: 'Pos.', sortable: true, align: 'right' },
-    { key: 'nombre', header: 'Equipo', sortable: true, filterable: true, image: (row) => arrowLogo(row.nombre) },
+    {
+      key: 'nombre',
+      header: 'Equipo',
+      sortable: true,
+      filterable: true,
+      image: (row) => arrowLogo(row.nombre),
+    },
     { key: 'jugados', header: 'J', sortable: true, align: 'right' },
     { key: 'ganados', header: 'G', sortable: true, align: 'right' },
     { key: 'empatados', header: 'E', sortable: true, align: 'right' },
@@ -200,15 +224,17 @@ export class Clasificacion {
       .map((key) => ({
         key: key as keyof ClasificacionRegistro,
         label: labelFor(key),
-        type: typeof row[key as keyof ClasificacionRegistro] === 'number' ? 'number' as const : 'text' as const,
+        type:
+          typeof row[key as keyof ClasificacionRegistro] === 'number'
+            ? ('number' as const)
+            : ('text' as const),
       }));
     this.editFields.set(fields);
     for (const key of Object.keys(this.editForm.controls)) this.editForm.removeControl(key);
     for (const field of fields) {
       const current = row[field.key];
-      const validators = typeof current === 'number'
-        ? [Validators.required, Validators.pattern(/^-?\d+$/)]
-        : [];
+      const validators =
+        typeof current === 'number' ? [Validators.required, Validators.pattern(/^-?\d+$/)] : [];
       this.editForm.addControl(
         field.key,
         new FormControl(current == null ? '' : String(current), { nonNullable: true, validators }),
@@ -230,7 +256,12 @@ export class Clasificacion {
     for (const field of this.editFields()) {
       const original = current[field.key];
       const value = values[field.key] ?? '';
-      payload[field.key] = typeof original === 'number' ? Number(value) : original === null && value === '' ? null : value;
+      payload[field.key] =
+        typeof original === 'number'
+          ? Number(value)
+          : original === null && value === ''
+            ? null
+            : value;
     }
     this.saving.set(true);
     this.clasificacionService.actualizar(current.id, payload).subscribe({

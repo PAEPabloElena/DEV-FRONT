@@ -1,0 +1,137 @@
+@if (showBanner()) {
+  <section
+    class="cookie-banner"
+    role="region"
+    aria-labelledby="cookie-banner-title"
+    animate.enter="page-enter"
+  >
+    <div class="cookie-copy">
+      <h2 id="cookie-banner-title">Preferencias de cookies</h2>
+      <p>
+        Guardaremos tu elección en una cookie técnica. Las categorías opcionales no se activarán sin
+        tu permiso. Actualmente no hay servicios de analítica ni publicidad conectados.
+      </p>
+    </div>
+    <div class="cookie-actions" aria-label="Opciones de consentimiento">
+      <button type="button" class="cookie-action" (click)="rejectOptional()">
+        Rechazar opcionales
+      </button>
+      <button type="button" class="cookie-action" (click)="acceptAll()">Aceptar todas</button>
+      <button type="button" class="cookie-action" (click)="openSettings()">
+        Configurar e informarme
+      </button>
+    </div>
+  </section>
+}
+
+@if (showPreferencesButton()) {
+  <button
+    type="button"
+    class="cookie-preferences-button"
+    aria-haspopup="dialog"
+    (click)="openSettings()"
+  >
+    Preferencias de cookies
+  </button>
+}
+
+<ui-modal
+  [(open)]="settingsOpen"
+  title="Configuración de cookies"
+  size="md"
+  [closeOnBackdrop]="true"
+  [closeOnEscape]="true"
+>
+  <p class="cookie-intro">
+    Las cookies necesarias guardan esta elección. No hay proveedores opcionales conectados; las
+    preferencias de analítica y publicidad no activan servicios por sí solas.
+  </p>
+
+  <div class="cookie-categories">
+    <div class="cookie-category">
+      <div>
+        <h3>Necesarias</h3>
+        <p>Guardan tus preferencias de consentimiento.</p>
+      </div>
+      <label class="cookie-switch">
+        <input type="checkbox" checked disabled aria-label="Cookies necesarias, siempre activas" />
+        <span>Siempre activas</span>
+      </label>
+    </div>
+
+    <div class="cookie-category">
+      <div>
+        <h3>Analítica</h3>
+        <p>Medición de uso, solo cuando se integre un proveedor y lo autorices.</p>
+      </div>
+      <label class="cookie-switch">
+        <input
+          type="checkbox"
+          aria-label="Permitir cookies de analítica"
+          [checked]="analytics()"
+          (change)="updateAnalytics($event)"
+        />
+        <span>Permitir</span>
+      </label>
+    </div>
+
+    <div class="cookie-category">
+      <div>
+        <h3>Publicidad</h3>
+        <p>Personalización o medición publicitaria, solo tras integrar un proveedor.</p>
+      </div>
+      <label class="cookie-switch">
+        <input
+          type="checkbox"
+          aria-label="Permitir cookies de publicidad"
+          [checked]="advertising()"
+          (change)="updateAdvertising($event)"
+        />
+        <span>Permitir</span>
+      </label>
+    </div>
+  </div>
+
+  <details class="cookie-policy">
+    <summary>Información sobre la cookie utilizada</summary>
+    <dl>
+      <div>
+        <dt>Nombre</dt>
+        <dd>arrow_cookie_consent</dd>
+      </div>
+      <div>
+        <dt>Finalidad y categoría</dt>
+        <dd>Guardar esta elección; cookie técnica necesaria.</dd>
+      </div>
+      <div>
+        <dt>Duración</dt>
+        <dd>Hasta 180 días.</dd>
+      </div>
+      <div>
+        <dt>Dominio</dt>
+        <dd>Host de la aplicación; no se define un atributo Domain.</dd>
+      </div>
+      <div>
+        <dt>Secure / SameSite</dt>
+        <dd>Secure en HTTPS; SameSite=Lax.</dd>
+      </div>
+      <div>
+        <dt>HttpOnly</dt>
+        <dd>No; Angular necesita leer la preferencia en el navegador.</dd>
+      </div>
+    </dl>
+    <p class="cookie-legal-note">
+      La clasificación y el texto legal deben revisarse según los servicios que se integren.
+    </p>
+  </details>
+
+  <div uiModalFooter class="cookie-modal-actions">
+    <button type="button" class="cookie-action" (click)="rejectOptional()">
+      Rechazar opcionales
+    </button>
+    <button type="button" class="cookie-action" (click)="acceptAll()">Aceptar todas</button>
+    <button type="button" class="cookie-action cookie-action--save" (click)="saveSettings()">
+      Guardar selección
+    </button>
+  </div>
+</ui-modal>

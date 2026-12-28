@@ -1,27 +1,13 @@
 <section class="ui-table-wrap" [attr.aria-busy]="loading()">
-  @if (searchable() || selected().length) {
-    <div class="ui-toolbar">
-      @if (searchable()) {
-        <div class="ui-search">
-          <ui-input
-            [placeholder]="searchPlaceholder()"
-            type="search"
-            [clearable]="true"
-            size="sm"
-            [inputId]="id + '-search'"
-            (valueChange)="setSearch($event)"
-          />
-        </div>
-      }
-      <ng-content select="[uiTableToolbar]" />
-      @if (selectable() && selected().length) {
-        <p class="ui-selection-info" role="status">
-          {{ selected().length }} {{ selected().length === 1 ? 'seleccionada' : 'seleccionadas' }}
-          <button type="button" class="ui-link" (click)="clearSelection()">Deseleccionar</button>
-        </p>
-      }
-    </div>
-  }
+  <div class="ui-toolbar">
+    <ng-content select="[uiTableToolbar]" />
+    @if (selectable() && selected().length) {
+      <p class="ui-selection-info" role="status">
+        {{ selected().length }} {{ selected().length === 1 ? 'seleccionada' : 'seleccionadas' }}
+        <button type="button" class="ui-link" (click)="clearSelection()">Deseleccionar</button>
+      </p>
+    }
+  </div>
 
   <div class="ui-scroll">
     <table class="ui-table">
@@ -72,7 +58,7 @@
             }
             @for (col of visibleColumns(); track col.key) {
               <td>
-                @if (col.filterable && col.filterType === 'select') {
+                @if (col.filterable !== false && col.filterType === 'select') {
                   <select
                     class="ui-filter"
                     [attr.aria-label]="'Filtrar por ' + col.header"
@@ -85,7 +71,7 @@
                       </option>
                     }
                   </select>
-                } @else if (col.filterable) {
+                } @else if (col.filterable !== false) {
                   <input
                     class="ui-filter"
                     type="search"

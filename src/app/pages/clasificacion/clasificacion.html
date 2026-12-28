@@ -47,6 +47,8 @@
         [data]="clasificacion()"
         [actions]="actions()"
         [rowKey]="rowKey"
+        [pageSizeOptions]="tablePageSizeOptions"
+        [(pageSize)]="tablePageSize"
         [loading]="loadingClasificacion()"
         (actionClick)="onAction($event)"
         emptyMessage="No hay clasificación para los filtros seleccionados."

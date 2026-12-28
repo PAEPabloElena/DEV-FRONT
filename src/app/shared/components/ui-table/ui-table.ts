@@ -1,5 +1,4 @@
 import { Component, computed, input, model, output, signal } from '@angular/core';
-import { UiInput } from '../ui-input/ui-input';
 
 export type UiSortDirection = 'asc' | 'desc';
 export type UiSortValue = string | number | boolean | Date | null | undefined;
@@ -8,6 +7,7 @@ export interface UiTableColumn<T = any> {
   key: string;
   header: string;
   sortable?: boolean;
+  /** Filtra por esta columna; está activado por defecto. Usa false para excluirla. */
   filterable?: boolean;
   hidden?: boolean;
   width?: string;
@@ -20,7 +20,7 @@ export interface UiTableColumn<T = any> {
   sortValue?: (row: T) => UiSortValue;
   /** Para columnas con varios valores (arrays): se pintan como etiquetas y alimentan el filtro tipo combo. */
   values?: (row: T) => string[];
-  /** 'select' muestra un combo en lugar de un cuadro de texto (requiere `filterable`). */
+  /** 'select' muestra un combo en lugar de un cuadro de texto en una columna filtrable. */
   filterType?: 'text' | 'select';
   /** Opciones del combo; si se omite se calculan con los valores distintos de los datos. */
   filterOptions?: string[];
@@ -54,11 +54,8 @@ export interface UiTableActionEvent<T = any> {
   row: T;
 }
 
-let nextId = 0;
-
 @Component({
   selector: 'ui-table',
-  imports: [UiInput],
   templateUrl: './ui-table.html',
   styleUrl: './ui-table.scss',
 })
@@ -69,8 +66,6 @@ export class UiTable<T extends object = any> {
   readonly caption = input('Tabla de datos');
   readonly loading = input(false);
   readonly selectable = input(false);
-  readonly searchable = input(true);
-  readonly searchPlaceholder = input('Buscar…');
   readonly rowClickable = input(false);
   readonly pageSizeOptions = input<number[]>([5, 10, 25, 50]);
   readonly pageSize = model(10);
@@ -89,38 +84,43 @@ export class UiTable<T extends object = any> {
   readonly actionClick = output<UiTableActionEvent<T>>();
   readonly rowClick = output<T>();
 
-  protected readonly id = `ui-table-${nextId++}`;
   protected readonly sort = signal<UiSortState | null>(null);
-  protected readonly search = signal('');
   protected readonly columnFilters = signal<Record<string, string>>({});
   private readonly page = signal(1);
 
   protected readonly visibleColumns = computed(() => this.columns().filter((c) => !c.hidden));
-  protected readonly hasColumnFilters = computed(() => this.visibleColumns().some((c) => c.filterable));
-  protected readonly colspan = computed(
-    () => this.visibleColumns().length + (this.selectable() ? 1 : 0) + (this.actions().length ? 1 : 0),
+  protected readonly hasColumnFilters = computed(() =>
+    this.visibleColumns().some((column) => column.filterable !== false),
   );
-  protected readonly skeletonRows = computed(() => Array.from({ length: Math.min(this.pageSize(), 5) }));
+  protected readonly colspan = computed(
+    () =>
+      this.visibleColumns().length + (this.selectable() ? 1 : 0) + (this.actions().length ? 1 : 0),
+  );
+  protected readonly skeletonRows = computed(() =>
+    Array.from({ length: Math.min(this.pageSize(), 5) }),
+  );
 
-  protected readonly filtersActive = computed(
-    () => !!this.search().trim() || Object.values(this.columnFilters()).some((v) => v.trim()),
+  protected readonly filtersActive = computed(() =>
+    Object.values(this.columnFilters()).some((value) => value.trim()),
   );
 
   private readonly processed = computed(() => {
     const rows = this.data();
     if (this.serverSide()) return rows;
 
-    const term = this.search().trim().toLowerCase();
-    const filters = Object.entries(this.columnFilters()).filter(([, v]) => v.trim());
     const cols = this.visibleColumns();
+    const filters = Object.entries(this.columnFilters()).filter(
+      ([key, value]) =>
+        value.trim() && cols.some((column) => column.key === key && column.filterable !== false),
+    );
 
     let result = rows.filter((row) => {
-      if (term && !cols.some((c) => this.text(row, c).toLowerCase().includes(term))) return false;
       return filters.every(([key, v]) => {
         const col = cols.find((c) => c.key === key);
         if (!col) return true;
         const needle = v.trim().toLowerCase();
-        if (col.filterType === 'select') return this.cellValues(row, col).some((x) => x.toLowerCase() === needle);
+        if (col.filterType === 'select')
+          return this.cellValues(row, col).some((x) => x.toLowerCase() === needle);
         return this.text(row, col).toLowerCase().includes(needle);
       });
     });
@@ -129,7 +129,9 @@ export class UiTable<T extends object = any> {
     const col = sort && this.columns().find((c) => c.key === sort.key);
     if (sort && col) {
       const dir = sort.direction === 'asc' ? 1 : -1;
-      result = [...result].sort((a, b) => dir * this.compare(this.sortValue(a, col), this.sortValue(b, col)));
+      result = [...result].sort(
+        (a, b) => dir * this.compare(this.sortValue(a, col), this.sortValue(b, col)),
+      );
     }
     return result;
   });
@@ -137,7 +139,9 @@ export class UiTable<T extends object = any> {
   protected readonly total = computed(() =>
     this.serverSide() ? (this.totalItems() ?? this.data().length) : this.processed().length,
   );
-  protected readonly pageCount = computed(() => Math.max(1, Math.ceil(this.total() / this.pageSize())));
+  protected readonly pageCount = computed(() =>
+    Math.max(1, Math.ceil(this.total() / this.pageSize())),
+  );
   protected readonly currentPage = computed(() => Math.min(this.page(), this.pageCount()));
 
   protected readonly pageRows = computed(() => {
@@ -146,30 +150,46 @@ export class UiTable<T extends object = any> {
     return this.processed().slice(start, start + this.pageSize());
   });
 
-  protected readonly rangeStart = computed(() => (this.total() === 0 ? 0 : (this.currentPage() - 1) * this.pageSize() + 1));
-  protected readonly rangeEnd = computed(() => Math.min(this.currentPage() * this.pageSize(), this.total()));
+  protected readonly rangeStart = computed(() =>
+    this.total() === 0 ? 0 : (this.currentPage() - 1) * this.pageSize() + 1,
+  );
+  protected readonly rangeEnd = computed(() =>
+    Math.min(this.currentPage() * this.pageSize(), this.total()),
+  );
 
-  private readonly selectedKeys = computed(() => new Set(this.selected().map((r) => this.rowKey()(r))));
+  private readonly selectedKeys = computed(
+    () => new Set(this.selected().map((r) => this.rowKey()(r))),
+  );
   protected readonly pageSelectedCount = computed(
     () => this.pageRows().filter((r) => this.selectedKeys().has(this.rowKey()(r))).length,
   );
   protected readonly allPageSelected = computed(
     () => this.pageRows().length > 0 && this.pageSelectedCount() === this.pageRows().length,
   );
-  protected readonly somePageSelected = computed(() => this.pageSelectedCount() > 0 && !this.allPageSelected());
+  protected readonly somePageSelected = computed(
+    () => this.pageSelectedCount() > 0 && !this.allPageSelected(),
+  );
 
   protected readonly selectOptions = computed(() => {
     const result: Record<string, string[]> = {};
     for (const col of this.visibleColumns()) {
-      if (!col.filterable || col.filterType !== 'select') continue;
-      const distinct = new Set(col.filterOptions ?? this.data().flatMap((row) => this.cellValues(row, col)));
-      result[col.key] = [...distinct].filter(Boolean).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+      if (col.filterable === false || col.filterType !== 'select') continue;
+      const distinct = new Set(
+        col.filterOptions ?? this.data().flatMap((row) => this.cellValues(row, col)),
+      );
+      result[col.key] = [...distinct]
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
     }
     return result;
   });
 
   protected cellValues(row: T, col: UiTableColumn<T>): string[] {
-    if (col.values) return col.values(row).filter((v) => v != null && v !== '').map(String);
+    if (col.values)
+      return col
+        .values(row)
+        .filter((v) => v != null && v !== '')
+        .map(String);
     const text = this.text(row, col);
     return text ? [text] : [];
   }
@@ -182,7 +202,9 @@ export class UiTable<T extends object = any> {
   }
 
   private sortValue(row: T, col: UiTableColumn<T>): UiSortValue {
-    return col.sortValue ? col.sortValue(row) : ((row as Record<string, unknown>)[col.key] as UiSortValue);
+    return col.sortValue
+      ? col.sortValue(row)
+      : ((row as Record<string, unknown>)[col.key] as UiSortValue);
   }
 
   private compare(a: UiSortValue, b: UiSortValue): number {
@@ -216,25 +238,19 @@ export class UiTable<T extends object = any> {
     this.sortChange.emit(next);
   }
 
-  protected setSearch(value: string): void {
-    this.search.set(value);
-    this.filtersChanged();
-  }
-
   protected setColumnFilter(key: string, value: string): void {
     this.columnFilters.update((f) => ({ ...f, [key]: value }));
     this.filtersChanged();
   }
 
   protected clearFilters(): void {
-    this.search.set('');
     this.columnFilters.set({});
     this.filtersChanged();
   }
 
   private filtersChanged(): void {
     this.page.set(1);
-    this.filterChange.emit({ search: this.search(), columns: this.columnFilters() });
+    this.filterChange.emit({ search: '', columns: this.columnFilters() });
     this.pageChange.emit({ page: 1, pageSize: this.pageSize() });
   }
 
@@ -258,7 +274,9 @@ export class UiTable<T extends object = any> {
 
   protected toggleRow(row: T): void {
     const key = this.rowKey()(row);
-    this.selected.update((list) => (this.selectedKeys().has(key) ? list.filter((r) => this.rowKey()(r) !== key) : [...list, row]));
+    this.selected.update((list) =>
+      this.selectedKeys().has(key) ? list.filter((r) => this.rowKey()(r) !== key) : [...list, row],
+    );
   }
 
   protected toggleAllPage(): void {
@@ -266,7 +284,10 @@ export class UiTable<T extends object = any> {
     if (this.allPageSelected()) {
       this.selected.update((list) => list.filter((r) => !pageKeys.has(this.rowKey()(r))));
     } else {
-      this.selected.update((list) => [...list, ...this.pageRows().filter((r) => !this.selectedKeys().has(this.rowKey()(r)))]);
+      this.selected.update((list) => [
+        ...list,
+        ...this.pageRows().filter((r) => !this.selectedKeys().has(this.rowKey()(r))),
+      ]);
     }
   }
 
