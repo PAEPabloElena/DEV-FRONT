@@ -1,23 +1,37 @@
 <main class="page" animate.enter="page-enter">
   <section class="card" aria-labelledby="login-title">
-    <aside class="brand">
+    <aside class="brand login-brand">
       <div class="logo">
         <img class="brand-mark" src="/arrow-logo.png" alt="" aria-hidden="true" /><span>ARROW</span>
       </div>
       <div class="pitch-art" aria-hidden="true">
-        <svg viewBox="0 0 480 300" fill="none">
-          <rect class="pitch-line" x="8" y="8" width="464" height="284" rx="18" />
-          <path class="pitch-line" d="M240 8v284" />
-          <circle class="pitch-line" cx="240" cy="150" r="52" />
-          <circle class="pitch-focus" cx="240" cy="150" r="4" />
-          <path class="pitch-line" d="M8 91h72v118H8m0-86h28v54H8m0-27a50 50 0 0 0 50-50" />
-          <path class="pitch-line" d="M472 91h-72v118h72m0-86h-28v54h28m0-27a50 50 0 0 1-50-50" />
-          <circle cx="154" cy="89" r="5" fill="currentColor" opacity=".7" />
-          <circle cx="193" cy="205" r="5" fill="currentColor" opacity=".7" />
-          <circle cx="277" cy="90" r="5" fill="currentColor" opacity=".7" />
-          <circle cx="326" cy="205" r="5" fill="currentColor" opacity=".7" />
-        </svg>
+        <div class="pitch-canvas">
+          <svg viewBox="0 0 480 300" fill="none">
+            <rect class="pitch-line" x="8" y="8" width="464" height="284" rx="18" />
+            <path class="pitch-line" d="M240 8v284" />
+            <circle class="pitch-line" cx="240" cy="150" r="52" />
+            <path class="pitch-line" d="M8 91h72v118H8m0-86h28v54H8m0-27a50 50 0 0 0 50-50" />
+            <path class="pitch-line" d="M472 91h-72v118h72m0-86h-28v54h28m0-27a50 50 0 0 1-50-50" />
+            <circle class="pitch-player player-one" cx="154" cy="89" r="5" />
+            <circle class="pitch-player player-two" cx="193" cy="205" r="5" />
+            <circle class="pitch-player player-three" cx="277" cy="90" r="5" />
+            <circle class="pitch-player player-four" cx="326" cy="205" r="5" />
+            <path class="pitch-line pitch-goal" d="M8 130H0v40h8m464-40h8v40h-8" />
+          </svg>
+          <span
+            class="game-ball"
+            [class.is-moving]="ballMoving()"
+            [style.left.%]="ballPosition().x"
+            [style.top.%]="ballPosition().y"
+          ></span>
+          @if (goalScored()) {
+            <span class="goal-callout">GOOOL!</span>
+          }
+        </div>
       </div>
+      <span class="goal-status" role="status" aria-live="polite" aria-atomic="true">{{
+        goalAnnouncement()
+      }}</span>
       <ul class="features">
         <li><span aria-hidden="true"></span>Competiciones</li>
         <li><span aria-hidden="true"></span>Resultados</li>

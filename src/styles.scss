@@ -296,3 +296,143 @@ textarea:focus-visible {
     animation-duration: 0.01ms !important;
   }
 }
+
+.login-brand .pitch-art {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: 1;
+  min-height: 190px;
+  place-items: center;
+  margin: 12px -18px 18px;
+  color: #d7ed9f;
+}
+.login-brand .pitch-canvas {
+  position: relative;
+  width: min(100%, 480px);
+  aspect-ratio: 8 / 5;
+}
+.login-brand .pitch-canvas svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.login-brand .pitch-line {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  opacity: 0.32;
+}
+.login-brand .pitch-player {
+  fill: currentColor;
+  opacity: 0.72;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: login-player-shift 4.2s ease-in-out infinite alternate;
+}
+.login-brand .player-two {
+  --shift-x: -4px;
+  --shift-y: 3px;
+  animation-delay: -1s;
+}
+.login-brand .player-three {
+  --shift-x: 3px;
+  --shift-y: 3px;
+  animation-delay: -2.2s;
+}
+.login-brand .player-four {
+  --shift-x: -3px;
+  --shift-y: -3px;
+  animation-delay: -0.6s;
+}
+.login-brand .game-ball {
+  position: absolute;
+  z-index: 2;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--brand-lime);
+  box-shadow:
+    0 0 0 3px #c8f23a2b,
+    0 0 16px #c8f23a;
+  transform: translate(-50%, -50%);
+}
+.login-brand .game-ball.is-moving {
+  transition:
+    left 0.6s cubic-bezier(0.25, 0.65, 0.35, 1),
+    top 0.6s cubic-bezier(0.25, 0.65, 0.35, 1);
+}
+.login-brand .goal-callout {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  color: #fff;
+  font-size: clamp(36px, 6vw, 66px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 22px #c8f23a9c;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  animation: login-goal-pop 0.45s ease-out both;
+}
+.login-brand .goal-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.login-brand .features {
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  color: #e2e8dd;
+  font-size: 12px;
+  list-style: none;
+}
+.login-brand .features li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 10px 11px;
+  border: 1px solid #ffffff14;
+  border-radius: 999px;
+  background: #ffffff09;
+}
+.login-brand .features span {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--brand-lime);
+  box-shadow: 0 0 0 4px #c8f23a1c;
+}
+@keyframes login-player-shift {
+  to {
+    transform: translate(var(--shift-x, 7px), var(--shift-y, -6px));
+  }
+}
+@keyframes login-goal-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.55);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-brand .pitch-player,
+  .login-brand .game-ball,
+  .login-brand .goal-callout {
+    animation: none;
+    transition: none;
+  }
+}
