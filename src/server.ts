@@ -25,7 +25,7 @@ app.use((_req, res, next) => {
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data:",
       "font-src 'self' data:",
-      "connect-src 'self'",
+      "connect-src 'self' https://arrowfurbolapi-gzbrg9buhvd4g2fd.westus3-01.azurewebsites.net",
     ].join('; '),
   );
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -67,9 +67,7 @@ app.use(
 app.use((req, res, next) => {
   angularApp
     .handle(req)
-    .then((response) =>
-      response ? writeResponseToNodeResponse(response, res) : next(),
-    )
+    .then((response) => (response ? writeResponseToNodeResponse(response, res) : next()))
     .catch(next);
 });
 
