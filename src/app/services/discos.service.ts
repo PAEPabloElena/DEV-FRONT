@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface Disco {
   id: number;
@@ -30,21 +31,21 @@ export class DiscosService {
 
   /** GET /api/Discos?usuarioId={id}; la API limita además los resultados por usuario autenticado. */
   getDiscos(usuarioId: number): Observable<Disco[]> {
-    return this.http.get<Disco[]>('/api/Discos', { params: { usuarioId } });
+    return this.http.get<Disco[]>(`${environment.apiUrl}/api/Discos`, { params: { usuarioId } });
   }
 
   /** POST /api/Discos */
   crear(disco: GuardarDisco): Observable<Disco> {
-    return this.http.post<Disco>('/api/Discos', disco);
+    return this.http.post<Disco>(`${environment.apiUrl}/api/Discos`, disco);
   }
 
   /** PUT /api/Discos/{id} */
   actualizar(id: number, disco: GuardarDisco): Observable<Disco> {
-    return this.http.put<Disco>(`/api/Discos/${id}`, disco);
+    return this.http.put<Disco>(`${environment.apiUrl}/api/Discos/${id}`, disco);
   }
 
   /** DELETE /api/Discos/{id} */
   eliminar(id: number): Observable<void> {
-    return this.http.delete<void>(`/api/Discos/${id}`);
+    return this.http.delete<void>(`${environment.apiUrl}/api/Discos/${id}`);
   }
 }

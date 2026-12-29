@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface ClasificacionMetadato {
   id: number;
@@ -67,11 +68,13 @@ export class ClasificacionService {
   private readonly http = inject(HttpClient);
 
   getMetadatos(): Observable<ClasificacionMetadato[]> {
-    return this.http.get<ClasificacionMetadato[]>('/api/Clasificacion/metadatos');
+    return this.http.get<ClasificacionMetadato[]>(
+      `${environment.apiUrl}/api/Clasificacion/metadatos`,
+    );
   }
 
   getClasificacion(filtros: FiltrosClasificacion): Observable<ClasificacionRegistro[]> {
-    return this.http.get<ClasificacionRegistro[]>('/api/Clasificacion', {
+    return this.http.get<ClasificacionRegistro[]>(`${environment.apiUrl}/api/Clasificacion`, {
       params: {
         codigoCompeticion: filtros.codigoCompeticion,
         codigoGrupo: filtros.codigoGrupo,
@@ -81,6 +84,6 @@ export class ClasificacionService {
   }
 
   actualizar(id: number, registro: unknown): Observable<void> {
-    return this.http.put<void>(`/api/Clasificacion/${id}`, registro);
+    return this.http.put<void>(`${environment.apiUrl}/api/Clasificacion/${id}`, registro);
   }
 }

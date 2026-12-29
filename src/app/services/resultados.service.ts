@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface TemporadaResumen {
   id: number;
@@ -56,11 +57,11 @@ export class ResultadosService {
   private readonly http = inject(HttpClient);
 
   getTemporadas(): Observable<TemporadaResumen[]> {
-    return this.http.get<TemporadaResumen[]>('/api/Resultados/temporadas');
+    return this.http.get<TemporadaResumen[]>(`${environment.apiUrl}/api/Resultados/temporadas`);
   }
 
   getResultados(filtros: FiltrosResultados): Observable<ResultadoPartido[]> {
-    return this.http.get<ResultadoPartido[]>('/api/Resultados', {
+    return this.http.get<ResultadoPartido[]>(`${environment.apiUrl}/api/Resultados`, {
       params: {
         temporada: filtros.temporada,
         competicion: filtros.competicion,
@@ -71,6 +72,8 @@ export class ResultadosService {
   }
 
   getPartidosArrow(): Observable<PartidosArrowResumen> {
-    return this.http.get<PartidosArrowResumen>('/api/Resultados/arrow/partidos');
+    return this.http.get<PartidosArrowResumen>(
+      `${environment.apiUrl}/api/Resultados/arrow/partidos`,
+    );
   }
 }
