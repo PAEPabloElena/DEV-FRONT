@@ -1,47 +1,75 @@
 .ui-toasts {
+  --toast-start-x: 14px;
+  --toast-start-y: -6px;
+  --toast-exit-x: 10px;
+  --toast-exit-y: -4px;
   position: fixed;
   z-index: 1100;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  width: min(380px, calc(100vw - 32px));
+  gap: 12px;
+  width: min(440px, calc(100vw - 32px));
   pointer-events: none;
 
   &[data-position='top-right'] {
-    top: 16px;
-    right: 16px;
+    top: calc(16px + env(safe-area-inset-top));
+    right: calc(16px + env(safe-area-inset-right));
   }
   &[data-position='top-left'] {
-    top: 16px;
-    left: 16px;
+    top: calc(16px + env(safe-area-inset-top));
+    left: calc(16px + env(safe-area-inset-left));
+    --toast-start-x: -14px;
+    --toast-exit-x: -10px;
   }
   &[data-position='bottom-right'] {
-    bottom: 16px;
-    right: 16px;
+    right: calc(16px + env(safe-area-inset-right));
+    bottom: calc(16px + env(safe-area-inset-bottom));
     flex-direction: column-reverse;
+    --toast-start-y: 6px;
+    --toast-exit-y: 4px;
   }
   &[data-position='bottom-left'] {
-    bottom: 16px;
-    left: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    left: calc(16px + env(safe-area-inset-left));
     flex-direction: column-reverse;
+    --toast-start-x: -14px;
+    --toast-start-y: 6px;
+    --toast-exit-x: -10px;
+    --toast-exit-y: 4px;
   }
 }
 
 .ui-toast {
   --c: var(--primary);
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px;
+  align-items: center;
+  gap: 14px;
+  min-height: 92px;
+  padding: 18px 20px;
   pointer-events: auto;
   color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--c);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  animation: ui-in 0.2s ease-out;
+  background: color-mix(in srgb, var(--c) 3%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--c) 18%, var(--line));
+  border-left: 4px solid var(--c);
+  border-radius: 14px;
+  box-shadow:
+    0 16px 36px #0f172a24,
+    0 2px 6px #0f172a0d;
+  backdrop-filter: blur(12px);
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 220ms ease-out,
+    transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
 
+  @starting-style {
+    opacity: 0;
+    transform: translate3d(var(--toast-start-x), var(--toast-start-y), 0) scale(0.96);
+  }
+
+  &[data-type='success'] {
+    --c: var(--success);
+  }
   &[data-type='error'] {
     --c: var(--danger);
   }
@@ -53,32 +81,65 @@
   }
 }
 
+.ui-toast-leave {
+  animation: ui-toast-exit 170ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+@keyframes ui-toast-exit {
+  to {
+    opacity: 0;
+    transform: translate3d(var(--toast-exit-x), var(--toast-exit-y), 0) scale(0.97);
+  }
+}
+
 .ui-icon {
   flex: none;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  color: #fff;
-  background: var(--c);
-  border-radius: var(--radius-sm);
-  font-size: 12px;
-  font-weight: 700;
+  width: 36px;
+  height: 36px;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 12%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--c) 18%, var(--line));
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 800;
+
+  svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+    overflow: visible;
+  }
 }
 
 .ui-text {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 2px;
-  font-size: 14px;
-  line-height: 1.4;
+  gap: 4px;
+  min-width: 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+
+  strong {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  span {
+    color: var(--muted);
+    font-size: 14px;
+  }
 }
 
 .ui-dismiss {
   flex: none;
-  width: 28px;
-  height: 28px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  margin: -2px -3px 0 0;
   color: var(--muted);
   background: none;
   border: 0;
@@ -90,17 +151,22 @@
   }
   &:focus-visible {
     outline: 2px solid var(--c);
+    outline-offset: 2px;
+  }
+
+  svg {
+    display: block;
+    width: 16px;
+    height: 16px;
   }
 }
 
-@keyframes ui-in {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .ui-toast {
-    animation: none;
+    --toast-start-x: 0px;
+    --toast-start-y: 0px;
+  }
+  .ui-toast-leave {
+    animation-duration: 1ms;
   }
 }
