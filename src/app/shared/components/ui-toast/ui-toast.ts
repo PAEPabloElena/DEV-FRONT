@@ -14,8 +14,6 @@ export class UiToastContainer {
 
   protected readonly service = inject(UiToastService);
 
-  protected readonly icons: Record<UiToastType, string> = { success: '✓', error: '!', warning: '▲', info: 'i' };
-
   protected role(type: UiToastType): 'alert' | 'status' {
     return type === 'error' || type === 'warning' ? 'alert' : 'status';
   }

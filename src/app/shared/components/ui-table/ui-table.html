@@ -94,7 +94,21 @@
         @if (loading()) {
           @for (_ of skeletonRows(); track $index) {
             <tr class="ui-skeleton-row" aria-hidden="true" animate.enter="ui-table-state-enter">
-              <td [attr.colspan]="colspan()"><span class="ui-skeleton"></span></td>
+              @if (selectable()) {
+                <td class="ui-check-col">
+                  <span class="ui-skeleton ui-skeleton-check"></span>
+                </td>
+              }
+              @for (col of visibleColumns(); track col.key) {
+                <td [attr.data-align]="col.align ?? 'left'">
+                  <span class="ui-skeleton"></span>
+                </td>
+              }
+              @if (actions().length) {
+                <td class="ui-actions-col">
+                  <span class="ui-skeleton ui-skeleton-actions"></span>
+                </td>
+              }
             </tr>
           }
           <tr class="ui-sr-only">

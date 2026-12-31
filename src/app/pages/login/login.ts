@@ -24,8 +24,10 @@ export class Login implements OnInit, OnDestroy {
   private readonly toast = inject(UiToastService);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private animationTimer: ReturnType<typeof setTimeout> | undefined;
+  private successTimer: ReturnType<typeof setTimeout> | undefined;
   protected readonly notice = signal('');
   protected readonly loading = signal(false);
+  protected readonly loginSuccess = signal(false);
   protected readonly ballPosition = signal({ x: 50, y: 50 });
   protected readonly ballMoving = signal(false);
   protected readonly goalScored = signal(false);
@@ -51,6 +53,7 @@ export class Login implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     if (this.animationTimer) clearTimeout(this.animationTimer);
+    if (this.successTimer) clearTimeout(this.successTimer);
   }
 
   private scheduleNextShot(delay: number): void {
@@ -109,6 +112,7 @@ export class Login implements OnInit, OnDestroy {
   }
 
   protected submit(): void {
+    if (this.loading() || this.loginSuccess()) return;
     this.notice.set('');
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
@@ -118,7 +122,24 @@ export class Login implements OnInit, OnDestroy {
     this.auth.signIn(this.loginForm.getRawValue()).subscribe({
       next: () => {
         this.loading.set(false);
-        this.router.navigate(['/index']);
+        const reducedMotion =
+          this.isBrowser &&
+          (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+        if (!this.isBrowser || reducedMotion) {
+          void this.router.navigate(['/index']);
+          return;
+        }
+        if (this.animationTimer) {
+          clearTimeout(this.animationTimer);
+          this.animationTimer = undefined;
+        }
+        this.ballMoving.set(false);
+        this.goalScored.set(false);
+        this.goalAnnouncement.set('');
+        this.loginSuccess.set(true);
+        this.successTimer = setTimeout(() => {
+          void this.router.navigate(['/index']);
+        }, 280);
       },
       error: (err: unknown) => {
         this.loading.set(false);

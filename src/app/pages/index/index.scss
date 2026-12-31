@@ -59,44 +59,64 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-  margin-top: 12px;
-  padding: 5px;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 6px;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 .menu-msg {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 9px;
   padding: 8px 12px;
   color: var(--muted);
   font-size: 13px;
 }
+.menu-loading::before {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  border: 2px solid var(--line-strong);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: ui-menu-spinner 700ms linear infinite;
+  content: '';
+}
+@keyframes ui-menu-spinner {
+  to {
+    transform: rotate(360deg);
+  }
+}
 .menu-item {
-  min-height: 38px;
-  padding: 0 14px;
+  min-height: 40px;
+  padding: 0 16px;
   color: var(--muted);
   background: transparent;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition:
     color var(--transition),
-    background var(--transition),
-    transform var(--transition);
+    background-color var(--transition);
   &:hover {
     color: var(--ink);
     background: var(--surface-muted);
   }
   &.active {
-    color: #004e8c;
-    background: #deecf9;
+    color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 9%, var(--surface));
     box-shadow: inset 0 -2px 0 var(--primary);
   }
-  &:active {
-    transform: translateY(1px);
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
   }
 }
 .body {
@@ -127,9 +147,9 @@
   align-self: start;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
   min-height: 140px;
-  padding: 10px;
+  padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--surface);
@@ -154,15 +174,19 @@
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
 }
 .submenu.collapsed .submenu-head {
   margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 .side-toggle {
   display: grid;
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   place-items: center;
   color: var(--muted);
   background: var(--surface);
@@ -171,29 +195,43 @@
   font: inherit;
   font-size: 16px;
   cursor: pointer;
+  transition:
+    color var(--transition),
+    background-color var(--transition),
+    border-color var(--transition);
   &:hover {
     color: var(--primary);
     background: var(--surface-muted);
+    border-color: var(--line-strong);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
   }
 }
 .submenu-item {
-  min-height: 38px;
-  padding: 8px 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 12px;
   color: var(--muted);
   background: transparent;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   font: inherit;
   font-size: 13px;
   font-weight: 500;
   text-align: left;
   cursor: pointer;
   transition:
-    background var(--transition),
+    background-color var(--transition),
     color var(--transition);
   &:hover:not(:disabled) {
     color: var(--primary);
-    background: #f3f8fc;
+    background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+  }
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
   }
   &:disabled {
     color: #9aa39b;
@@ -203,12 +241,13 @@
 .hero {
   position: relative;
   display: flex;
-  min-height: 320px;
+  min-height: 0;
+  flex: 0 0 auto;
   flex-direction: column;
   justify-content: center;
-  gap: 24px;
+  gap: 12px;
   overflow: hidden;
-  padding: clamp(28px, 4vw, 56px);
+  padding: 24px clamp(24px, 3vw, 40px);
   color: #f7faf4;
   border: 1px solid #25351e;
   border-radius: var(--radius-xl);
@@ -268,8 +307,8 @@
     padding: 10px 12px 24px;
   }
   .bar {
-    position: relative;
-    top: auto;
+    position: sticky;
+    top: 8px;
     padding: 10px 12px;
   }
   .user {
@@ -309,15 +348,38 @@
     margin: 0;
   }
   .hero {
-    min-height: 280px;
-    padding: 28px 22px;
+    min-height: 0;
+    padding: 22px 18px;
+    border-radius: var(--radius-lg);
+    &::after {
+      right: -120px;
+      bottom: -155px;
+      width: 240px;
+      height: 240px;
+    }
+  }
+  .hero-head .eyebrow {
+    margin-bottom: 10px;
+    padding: 4px 8px;
+    font-size: 10px;
+  }
+  .hero-head h1 {
+    margin-bottom: 8px;
+    font-size: clamp(24px, 6vw, 30px);
+  }
+  .hero-head p {
+    font-size: 14px;
+    line-height: 1.5;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .body,
   .menu-item,
-  .submenu-item {
+  .submenu-item,
+  .side-toggle,
+  .menu-loading::before {
     transition: none;
+    animation: none;
   }
 }

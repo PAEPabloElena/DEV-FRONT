@@ -11,9 +11,9 @@
     </div>
   </header>
 
-  <nav class="menu" aria-label="Menú principal">
+  <nav class="menu" aria-label="Menú principal" [attr.aria-busy]="menuLoading()">
     @if (menuLoading()) {
-      <span class="menu-msg">Cargando menú…</span>
+      <span class="menu-msg menu-loading" role="status">Cargando menú…</span>
     } @else if (menuError()) {
       <span class="menu-msg">No se pudo cargar el menú.</span>
       <ui-button size="sm" variant="outline" (clicked)="loadMenu()">Reintentar</ui-button>
@@ -23,8 +23,9 @@
           type="button"
           class="menu-item"
           animate.enter="menu-item-enter"
-          [class.active]="selected()?.id === item.id"
-          [attr.aria-expanded]="selected()?.id === item.id"
+          [class.active]="isMenuItemActive(item)"
+          [attr.aria-expanded]="isHomeItem(item) ? null : selected()?.id === item.id"
+          [attr.aria-current]="isMenuItemActive(item) && isHomeItem(item) ? 'page' : null"
           (click)="select(item)"
         >
           {{ item.label }}
@@ -47,6 +48,7 @@
         animate.leave="submenu-leave"
         [class.collapsed]="!sideOpen()"
         [attr.aria-label]="'Submenú de ' + sel.label"
+        [attr.aria-busy]="submenuLoading()"
       >
         <div class="submenu-head">
           @if (sideOpen()) {
@@ -64,7 +66,7 @@
         </div>
         @if (sideOpen()) {
           @if (submenuLoading()) {
-            <span class="menu-msg">Cargando…</span>
+            <span class="menu-msg menu-loading" role="status">Cargando…</span>
           } @else if (submenuError()) {
             <span class="menu-msg">No se pudo cargar el submenú.</span>
             <ui-button size="sm" variant="outline" (clicked)="retrySubmenu()">Reintentar</ui-button>

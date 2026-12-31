@@ -22,10 +22,42 @@
   display: grid;
   grid-template-columns: 1fr 1.03fr;
   overflow: hidden;
+  transform-origin: center;
+  animation: login-card-enter 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
   border: 1px solid var(--line);
   border-radius: var(--radius-xl);
   background: var(--surface);
   box-shadow: var(--shadow-raised);
+}
+.card.login-success {
+  animation: login-card-success 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes login-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes login-card-success {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  42% {
+    opacity: 1;
+    transform: scale(1.045);
+    box-shadow:
+      0 0 0 8px #c8f23a35,
+      var(--shadow-raised);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
 }
 .brand {
   position: relative;
@@ -206,5 +238,12 @@ footer {
     gap: 6px;
     padding-top: 24px;
     font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card.login-success {
+    animation: none;
+    transform: none;
   }
 }

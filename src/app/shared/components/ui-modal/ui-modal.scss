@@ -12,7 +12,16 @@
   padding: 20px;
   background: #17212bb3;
   backdrop-filter: blur(3px);
-  animation: ui-fade var(--transition) ease-out;
+  opacity: 1;
+  transition: opacity var(--transition);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.ui-backdrop-leave {
+  opacity: 0;
 }
 
 .ui-dialog {
@@ -88,42 +97,6 @@
   }
 }
 
-.ui-backdrop-enter {
-  animation: ui-modal-fade-in 150ms ease-out both;
-}
-.ui-backdrop-leave {
-  animation: ui-modal-fade-out 140ms ease-in both;
-}
-.ui-backdrop-enter .ui-dialog {
-  animation: ui-modal-dialog-in 180ms ease-out both;
-}
-.ui-backdrop-leave .ui-dialog {
-  animation: ui-modal-dialog-out 140ms ease-in both;
-}
-
-@keyframes ui-modal-fade-in {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes ui-modal-fade-out {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes ui-modal-dialog-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.98);
-  }
-}
-@keyframes ui-modal-dialog-out {
-  to {
-    opacity: 0;
-    transform: translateY(6px) scale(0.98);
-  }
-}
-
 @media (max-width: 480px) {
   .ui-backdrop {
     align-items: end;
@@ -135,11 +108,3 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ui-backdrop-enter,
-  .ui-backdrop-leave,
-  .ui-backdrop-enter .ui-dialog,
-  .ui-backdrop-leave .ui-dialog {
-    animation: none;
-  }
-}

@@ -1,5 +1,5 @@
-<main class="page" animate.enter="page-enter">
-  <section class="card" aria-labelledby="login-title">
+<main class="page" animate.enter="page-enter" [class.login-success-transition]="loginSuccess()">
+  <section class="card" [class.login-success]="loginSuccess()" aria-labelledby="login-title">
     <aside class="brand login-brand">
       <div class="logo">
         <img class="brand-mark" src="/arrow-logo.png" alt="" aria-hidden="true" /><span>ARROW</span>
@@ -46,7 +46,7 @@
       <p class="kicker">ÁREA PRIVADA</p>
       <h1 id="login-title">Inicia sesión</h1>
       <p class="subtitle">Accede con tu usuario y contraseña.</p>
-      <form [formGroup]="loginForm" (ngSubmit)="submit()" novalidate>
+      <form [formGroup]="loginForm" (ngSubmit)="submit()" [attr.aria-busy]="loading()" novalidate>
         <ui-input
           label="Usuario"
           formControlName="username"
@@ -72,9 +72,16 @@
               <rect x="4" y="10" width="16" height="11" rx="2" />
               <path d="M8 10V7a4 4 0 1 1 8 0v3" stroke-linecap="round" /></svg></span
         ></ui-input>
-        <ui-button type="submit" size="lg" [fullWidth]="true" [loading]="loading()"
-          >Iniciar sesión <span aria-hidden="true">→</span></ui-button
+        <ui-button
+          type="submit"
+          size="lg"
+          [fullWidth]="true"
+          [loading]="loading()"
+          [disabled]="loginSuccess()"
         >
+          {{ loginSuccess() ? '¡Bienvenido!' : 'Iniciar sesión' }}
+          <span aria-hidden="true">{{ loginSuccess() ? '✓' : '→' }}</span>
+        </ui-button>
         @if (notice()) {
           <p class="notice" role="status">{{ notice() }}</p>
         }

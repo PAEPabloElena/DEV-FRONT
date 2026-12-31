@@ -51,12 +51,33 @@ export class Index {
         }
         this.menuLoading.set(false);
       },
-      error: () => { this.menuError.set(true); this.menuLoading.set(false); },
+      error: () => {
+        this.menuError.set(true);
+        this.menuLoading.set(false);
+      },
     });
+  }
+
+  protected isHomeItem(item: MenuItem): boolean {
+    return item.label.trim().toLocaleLowerCase() === 'inicio';
+  }
+
+  protected isMenuItemActive(item: MenuItem): boolean {
+    const selected = this.selected();
+    return this.isHomeItem(item) ? !selected && !this.hasScreen() : selected?.id === item.id;
   }
 
   protected select(item: MenuItem): void {
     this.submenuRequest?.unsubscribe();
+    this.submenuRequest = undefined;
+    if (this.isHomeItem(item)) {
+      this.selected.set(null);
+      this.submenu.set([]);
+      this.submenuLoading.set(false);
+      this.submenuError.set(false);
+      void this.router.navigate(['/index']);
+      return;
+    }
     if (this.selected()?.id === item.id) {
       this.selected.set(null);
       this.submenu.set([]);
@@ -67,8 +88,14 @@ export class Index {
     this.submenuLoading.set(true);
     this.submenuError.set(false);
     this.submenuRequest = this.menuService.getSubmenu(item.id).subscribe({
-      next: (items) => { this.submenu.set(items); this.submenuLoading.set(false); },
-      error: () => { this.submenuError.set(true); this.submenuLoading.set(false); },
+      next: (items) => {
+        this.submenu.set(items);
+        this.submenuLoading.set(false);
+      },
+      error: () => {
+        this.submenuError.set(true);
+        this.submenuLoading.set(false);
+      },
     });
   }
 

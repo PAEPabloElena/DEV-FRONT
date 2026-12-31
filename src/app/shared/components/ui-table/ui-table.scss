@@ -12,6 +12,7 @@
   border: 1px solid var(--ui-line);
   border-radius: var(--radius-lg);
   overflow: hidden;
+  box-shadow: var(--shadow-card);
 }
 
 .ui-sr-only {
@@ -45,6 +46,8 @@
 
 .ui-scroll {
   overflow-x: auto;
+  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-width: thin;
 }
 
 .ui-table {
@@ -71,6 +74,7 @@
     top: 0;
     color: var(--muted);
     background: var(--surface-soft);
+    border-bottom-color: var(--line-strong);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.05em;
@@ -79,8 +83,8 @@
   }
   tbody tr {
     transition: background-color var(--transition);
-    &:hover {
-      background: #f7f9fb;
+    &:hover:not(.ui-skeleton-row) {
+      background: color-mix(in srgb, var(--primary) 4%, var(--surface));
     }
     &.selected {
       background: #deecf9;
@@ -225,18 +229,40 @@ select.ui-filter {
 }
 
 .ui-skeleton-row td {
-  padding: 10px 16px;
+  padding: 14px 16px;
 }
 .ui-skeleton {
   display: block;
-  height: 18px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-muted);
-  animation: ui-pulse 1.3s infinite;
+  width: min(72%, 240px);
+  height: 14px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--surface-muted) 25%,
+    var(--surface-soft) 50%,
+    var(--surface-muted) 75%
+  );
+  background-size: 220% 100%;
+  animation: ui-shimmer 1.4s ease-in-out infinite;
 }
-@keyframes ui-pulse {
-  50% {
-    opacity: 0.5;
+.ui-skeleton-row:nth-of-type(even) .ui-skeleton:not(.ui-skeleton-check):not(.ui-skeleton-actions) {
+  width: min(56%, 190px);
+}
+.ui-skeleton-check {
+  width: 18px;
+  height: 18px;
+  max-width: none;
+  border-radius: 4px;
+}
+.ui-skeleton-actions {
+  width: 64px;
+  height: 28px;
+  max-width: none;
+  margin-inline-start: auto;
+}
+@keyframes ui-shimmer {
+  to {
+    background-position: -220% 0;
   }
 }
 
@@ -314,5 +340,6 @@ select.ui-filter {
 @media (prefers-reduced-motion: reduce) {
   .ui-skeleton {
     animation: none;
+    background: var(--surface-muted);
   }
 }
